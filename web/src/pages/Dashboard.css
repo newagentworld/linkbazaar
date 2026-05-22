@@ -1,0 +1,130 @@
+.dashboard {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+.dashboard h1 {
+  margin-bottom: 24px;
+  color: #eee;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  background: #16213e;
+  border-radius: 8px;
+  padding: 4px;
+}
+.tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #888;
+  cursor: pointer;
+  font-size: 14px;
+}
+.tab.active {
+  background: #1a1a2e;
+  color: #eee;
+}
+.wallet-card {
+  background: #16213e;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  gap: 32px;
+  margin-bottom: 16px;
+}
+.wallet-label {
+  display: block;
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 4px;
+}
+.wallet-amount {
+  font-size: 28px;
+  font-weight: 700;
+  color: #53d8fb;
+}
+.wallet-amount.small {
+  font-size: 24px;
+  color: #e94560;
+}
+.deposit-form {
+  display: flex;
+  gap: 8px;
+}
+.deposit-form input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #1a1a2e;
+  color: #eee;
+}
+.claim-item, .link-item, .tx-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #16213e;
+  border: 1px solid #1a1a3e;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+}
+.claim-info, .link-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: #999;
+}
+.claim-info strong, .link-item-info strong {
+  color: #eee;
+  font-size: 14px;
+}
+.claim-status { margin-left: 8px; }
+.claim-actions, .link-item-actions {
+  display: flex;
+  gap: 6px;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 11px;
+}
+.btn-sm {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #fff;
+}
+.btn-sm.success { background: #00b894; }
+.btn-sm.primary { background: #0984e3; }
+.btn-sm.danger { background: #e94560; }
+.btn-sm { background: #636e72; }
+.empty-tip {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+.tx-type {
+  color: #53d8fb;
+  font-size: 12px;
+  width: 100px;
+}
+.tx-amount {
+  font-weight: 600;
+  font-size: 14px;
+  width: 80px;
+}
+.tx-amount.positive { color: #00b894; }
+.tx-amount.negative { color: #e94560; }
+.tx-desc { color: #999; font-size: 12px; flex: 1; }
+.tx-date { color: #666; font-size: 11px; }

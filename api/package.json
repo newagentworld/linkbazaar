@@ -1,0 +1,12 @@
+{
+  "name": "linkbazaar-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LinkBazaar API Server",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "uvicorn src.main:app --reload --host 0.0.0.0 --port 8000",
+    "start": "uvicorn src.main:app --host 0.0.0.0 --port 8000",
+    "test": "echo \"No tests yet\" && exit 0"
+  }
+}

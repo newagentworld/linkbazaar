@@ -1,0 +1,163 @@
+.home {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+.home-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.home-header h1 {
+  font-size: 32px;
+  margin-bottom: 8px;
+  color: #e94560;
+}
+.home-header p {
+  color: #888;
+}
+.home-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.home-filters select {
+  padding: 8px 12px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #16213e;
+  color: #ccc;
+  font-size: 14px;
+}
+.link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+}
+.link-card {
+  background: #16213e;
+  border: 1px solid #1a1a3e;
+  border-radius: 12px;
+  padding: 20px;
+  transition: border-color 0.2s;
+}
+.link-card:hover {
+  border-color: #e94560;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.card-platform {
+  background: #0f3460;
+  color: #53d8fb;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.card-verified {
+  background: #00b894;
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.card-title {
+  font-size: 18px;
+  margin-bottom: 8px;
+  color: #eee;
+}
+.card-desc {
+  color: #999;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.card-reward {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.reward-label {
+  font-size: 12px;
+  color: #888;
+}
+.reward-text {
+  color: #53d8fb;
+  font-size: 13px;
+}
+.card-extra {
+  background: #0f3460;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.extra-label {
+  font-size: 12px;
+  color: #e94560;
+}
+.extra-amount {
+  font-size: 20px;
+  font-weight: 700;
+  color: #e94560;
+}
+.extra-desc {
+  font-size: 13px;
+  color: #e94560;
+}
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 12px;
+}
+.card-actions {
+  display: flex;
+  gap: 8px;
+}
+.card-actions .btn-primary {
+  flex: 1;
+}
+.btn-outline {
+  padding: 8px 16px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  color: #ccc;
+  text-decoration: none;
+  font-size: 13px;
+  text-align: center;
+}
+.btn-outline:hover {
+  border-color: #e94560;
+  color: #e94560;
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+.pagination button {
+  padding: 8px 20px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: transparent;
+  color: #ccc;
+  cursor: pointer;
+}
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.loading, .empty {
+  text-align: center;
+  padding: 60px;
+  color: #666;
+  font-size: 16px;
+}
