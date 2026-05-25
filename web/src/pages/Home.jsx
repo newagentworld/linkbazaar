@@ -122,7 +122,7 @@ export default function Home() {
     (listingsData || []).filter(item => {
       if (!item.data) return false
       const d = item.data
-      return !d[9] && d[6] < d[5]  // not completed, not full
+      return !d[9] && !d[12] && d[6] < d[5]  // not completed, not deactivated, not full
     }),
     [listingsData]
   )

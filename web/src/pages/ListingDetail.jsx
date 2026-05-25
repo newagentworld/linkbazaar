@@ -207,6 +207,7 @@ export default function ListingDetail() {
         {/* 标题 */}
         <h1 style={{ fontSize: 22, fontWeight: 700, margin: '0 0 4px' }}>{title}</h1>
         {completed && <span style={{ color: '#10b981', fontSize: 14, fontWeight: 600 }}>✅ {t('detail.featured')}</span>}
+        {listing[12] && <span style={{ marginLeft: 8, color: '#ef4444', fontSize: 12, fontWeight: 600 }}>🚫 {t('detail.deactivated')}</span>}
         {isBoosted && <span style={{ marginLeft: 8, color: '#3b82f6', fontSize: 12, fontWeight: 600 }}>📌 {t('detail.boosted')}</span>}
 
         {/* 说明 */}

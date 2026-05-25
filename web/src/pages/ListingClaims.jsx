@@ -212,8 +212,23 @@ export default function ListingClaims() {
                 </div>
               )}
               {status === 'Pending' && (
-                <div style={{ color: '#f59e0b', fontSize: 13, marginLeft: 20 }}>
-                  {t('claims_page.status_pending')}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                  <div style={{ color: '#f59e0b', fontSize: 13 }}>
+                    {t('claims_page.status_pending')}
+                  </div>
+                  {isPublisher && listing[13] > 0n && (
+                    <button
+                      onClick={() => handleAction('expireStaleClaim', [BigInt(claim.claimId)], 'expire-' + claim.claimId)}
+                      disabled={!!actionLoading}
+                      style={{
+                        padding: '4px 10px', borderRadius: 6, border: '1px solid #e2e8f0',
+                        background: '#fff', color: '#ef4444', fontSize: 12, fontWeight: 600,
+                        cursor: 'pointer', opacity: actionLoading === 'expire-' + claim.claimId ? 0.6 : 1,
+                      }}
+                    >
+                      {actionLoading === 'expire-' + claim.claimId ? t('claims_page.expiring') : t('claims_page.expire')}
+                    </button>
+                  )}
                 </div>
               )}
             </div>

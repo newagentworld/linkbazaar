@@ -18,7 +18,7 @@ import { baseSepolia } from 'viem/chains'
 import { privateKeyToAccount } from 'viem/accounts'
 import { writeFileSync, readFileSync, existsSync } from 'fs'
 
-const CONTRACT = '0xd96cd665d2497f1be856ea286f1cc40b18aa3033'
+const CONTRACT = '0xFAe956E99F39bd5d7fdE59646D2e0Fdc05Ad2336'
 const USDC = '0x02C4FC853B5DB68a13da2eFD951060F261aceA4E'
 
 // ── 私钥加载 ──────────────────────────────────────────────
@@ -171,7 +171,7 @@ async function main() {
   console.log('Wallet2 ETH:', Number(bal2)/1e18)
   if (bal2 < 10000000000000000n) { // < 0.01 ETH
     console.log('Sending ETH to wallet2...')
-    const sendTx = await wallet1.sendTransaction({ to: addr2, value: 100000000000000000n }) // 0.1 ETH
+    const sendTx = await wallet1.sendTransaction({ to: addr2, value: 500000000000000n }) // 0.0005 ETH
     await publicClient.waitForTransactionReceipt({ hash: sendTx })
   }
 

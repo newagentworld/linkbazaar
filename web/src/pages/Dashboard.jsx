@@ -256,6 +256,7 @@ export default function Dashboard() {
                     <div style={{ fontWeight: 600, marginBottom: 4 }}>
                       {item.linkId}
                       {completed && <span style={{ marginLeft: 8, fontSize: 12, color: '#10b981' }}>✅ {t('dashboard.settled_done')}</span>}
+                      {d[12] && <span style={{ marginLeft: 8, fontSize: 12, color: '#ef4444' }}>🚫 {t('dashboard.deactivated')}</span>}
                     </div>
                     <div style={{ fontSize: 13, color: '#64748b' }}>
                       {t('dashboard.bonus')}: <b>{extraBonus >= 0n ? '+' : ''}{formatUSDC(extraBonus)} USDC</b> | {t('dashboard.quota')}: {claimedCount.toString()}/{maxClaims.toString()}
@@ -281,6 +282,18 @@ export default function Dashboard() {
                     }}
                   >
                     📌 {t('dashboard.boost')}
+                  </button>
+                  <button
+                    onClick={() => handleAction(d[12] ? 'reactivateListing' : 'deactivateListing', [item.linkId], d[12] ? 'reactivate' : 'deactivate')}
+                    style={{
+                      marginLeft: 8, padding: '6px 12px', borderRadius: 6,
+                      border: d[12] ? '1px solid #10b981' : '1px solid #ef4444',
+                      background: '#fff',
+                      color: d[12] ? '#10b981' : '#ef4444', fontSize: 13, fontWeight: 600,
+                      cursor: 'pointer', whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {d[12] ? t('dashboard.reactivate') : t('dashboard.deactivate')}
                   </button>
                 </div>
               </div>
