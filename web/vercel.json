@@ -1,5 +1,8 @@
 {
+  "redirects": [
+    { "source": "/llms.txt", "destination": "/ai/", "permanent": true }
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!ai/).*)", "destination": "/index.html" }
   ]
 }

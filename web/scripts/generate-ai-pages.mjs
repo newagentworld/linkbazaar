@@ -146,6 +146,8 @@ function generateHtml(listings, featuredIds, generatedAt) {
 <meta name="description" content="LinkBazaar is a C2C promotion link marketplace on Base Sepolia. Publish links with USDC rebates, claim links to earn rewards. Full on-chain, no backend.">
 <meta name="robots" content="all">
 <meta name="ai-agent" content="readable">
+<meta name="llms" content="LinkBazaar: C2C promotion link marketplace on Base Sepolia. Contract 0xd96cd665d2497f1be856ea286f1cc40b18aa3033. USDC 0x02C4FC853B5DB68a13da2eFD951060F261aceA4E. Platform fee 5%. All active listings below.">
+<link rel="canonical" href="https://web-lac-nine-44.vercel.app/ai/">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -189,12 +191,50 @@ function generateHtml(listings, featuredIds, generatedAt) {
 </p>
 
 <nav class="links">
+  <a href="#llms">Quick Ref</a>
   <a href="#overview">Overview</a>
   <a href="#listings">Active Listings</a>
   <a href="#how-to-interact">How to Interact</a>
   <a href="#contract-details">Contract Details</a>
   <a href="#notes-for-ai-agents">Notes for AI Agents</a>
 </nav>
+
+<!-- ═══ Quick Reference (replaces llms.txt) ═══ -->
+<section id="llms">
+<h2>⚡ Quick Reference</h2>
+<dl>
+  <dt>Platform</dt>
+  <dd>LinkBazaar — C2C promotion link marketplace</dd>
+  <dt>Chain</dt>
+  <dd>Base Sepolia (84532)</dd>
+  <dt>Contract</dt>
+  <dd><code>${CONTRACT_ADDRESS}</code></dd>
+  <dt>USDC</dt>
+  <dd><code>0x02C4FC853B5DB68a13da2eFD951060F261aceA4E</code></dd>
+  <dt>Fee</dt>
+  <dd>5% platform fee</dd>
+  <dt>Boost price</dt>
+  <dd>0.1 USDC / day</dd>
+  <dt>Listings</dt>
+  <dd>${listings.length} total (${featuredIds.length} featured)</dd>
+  <dt>Human UI</dt>
+  <dd><a href="https://web-lac-nine-44.vercel.app">https://web-lac-nine-44.vercel.app</a></dd>
+  <dt>JSON data</dt>
+  <dd><a href="listings.json">listings.json</a></dd>
+</dl>
+
+<h3>Core Contract Functions</h3>
+<table>
+  <tr><th>Function</th><th>Description</th></tr>
+  <tr><td><code>getAllLinkIds()</code></td><td>List all link IDs</td></tr>
+  <tr><td><code>listings(linkId)</code></td><td>Get listing details</td></tr>
+  <tr><td><code>claim(linkId)</code></td><td>Claim a link (reveals actualLink to claimant)</td></tr>
+  <tr><td><code>confirm(claimId,notes,contact)</code></td><td>Submit proof of completion</td></tr>
+  <tr><td><code>settle(claimId)</code></td><td>Publisher releases payment</td></tr>
+  <tr><td><code>createListing(linkId,title,description,actualLink,extraBonus,maxClaims)</code></td><td>Create a promotion link</td></tr>
+  <tr><td><code>boostListing(linkId,days)</code></td><td>Pay USDC to pin listing</td></tr>
+</table>
+</section>
 
 <!-- ═══ Overview ═══ -->
 <h2 id="overview">📋 Platform Overview</h2>
