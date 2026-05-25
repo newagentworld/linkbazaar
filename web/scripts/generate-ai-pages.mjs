@@ -113,7 +113,42 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;max-width:600px}
 dt{color:#94a3b8;font-weight:600}
 dd{margin:0}
 .footer{margin-top:48px;padding-top:16px;border-top:1px solid #1e293b;color:#475569;font-size:0.8rem}
+.table-wrap{overflow-x:auto}
 @media(max-width:600px){table,thead,tbody,th,td,tr{display:block}th{display:none}td{padding-left:40%;position:relative}td::before{content:attr(data-label);position:absolute;left:8px;width:35%;font-weight:600;color:#94a3b8}}`
+}
+
+// ─── 生成 search-index.json（关键词倒排索引） ──
+
+function generateSearchIndex(listings) {
+  const index = {}
+
+  function indexWord(word, linkId) {
+    if (!word || word.length < 2) return
+    const key = word.toLowerCase()
+    if (!index[key]) index[key] = []
+    if (!index[key].includes(linkId)) index[key].push(linkId)
+  }
+
+  for (const l of listings) {
+    // 从标题和描述提取关键词
+    const text = `${l.title} ${l.description}`
+    const words = text.match(/[\w\u4e00-\u9fff]+/g) || []
+    for (const w of words) indexWord(w, l.linkId)
+
+    // 额外索引一些有用字段
+    indexWord(l.linkId, l.linkId) // 自身 ID 可搜
+    if (l.extraBonus > 0) indexWord('bonus', l.linkId)
+    if (l.claimedCount < l.maxClaims) indexWord('available', l.linkId)
+    if (l.completed) indexWord('completed', l.linkId)
+    if (!l.completed && l.claimedCount < l.maxClaims) indexWord('open', l.linkId)
+  }
+
+  return JSON.stringify({
+    _notes: 'Inverted search index. Each keyword maps to linkIds that contain it. Download once, search locally.',
+    generatedAt: new Date().toISOString(),
+    listingCount: listings.length,
+    index,
+  }, null, 2)
 }
 
 // ─── 生成 listings.json ──────────────────────────
@@ -199,6 +234,7 @@ function generateHtml(listings, featuredIds, generatedAt) {
   Published: ${generatedAt.toISOString().replace('T', ' ').replace(/\.\d+Z/, ' UTC')}
   · <a href="https://web-lac-nine-44.vercel.app">Human UI</a>
   · <a href="listings.json">Raw JSON</a>
+  · <a href="search-index.json">Search Index</a>
 </p>
 
 <nav class="links">
@@ -276,7 +312,7 @@ function generateHtml(listings, featuredIds, generatedAt) {
 
 ${listings.length === 0
   ? '<div class="empty"><h2>No listings yet</h2><p>Be the first to create a promotion link.</p></div>'
-  : `<div style="overflow-x:auto">
+  : `<div class="table-wrap">
 <table>
 <thead>
   <tr>
@@ -365,6 +401,7 @@ ${listings.length === 0
   <li>To verify listing data on-chain, use any Base Sepolia RPC.</li>
   <li>All monetary values are in USDC (6 decimals on-chain).</li>
   <li>Claiming a listing requires an EOA with Sepolia ETH for gas.</li>
+  <li><strong>Search:</strong> Download <a href="search-index.json">search-index.json</a> (inverted keyword index) to search listings locally by keyword without re-parsing the full page.</li>
 </ul>
 </section>
 
@@ -375,11 +412,32 @@ ${listings.length === 0
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "LinkBazaar",
-  "description": "C2C promotion link marketplace on Base Sepolia",
-  "url": "https://web-lac-nine-44.vercel.app",
-  "keywords": "web3, affiliate, promotion, usdc, base sepolia, crypto"
+  "@type": "DataFeed",
+  "name": "LinkBazaar — Active Listings",
+  "description": "Current promotion link listings on LinkBazaar marketplace",
+  "url": "https://web-lac-nine-44.vercel.app/ai/",
+  "dateModified": "${generatedAt.toISOString()}",
+  "dataFeedElement": [${sorted.map((l, i) => {
+    const feat = featuredSet.has(l.linkId)
+    const boost = isBoosted(l.boostedUntil)
+    return `{
+    "@type": "DataFeedItem",
+    "dateCreated": "${l.linkId}",
+    "item": {
+      "@type": "Product",
+      "name": ${JSON.stringify(l.title)},
+      "description": ${JSON.stringify(l.description)},
+      "identifier": ${JSON.stringify(l.linkId)},
+      "category": "${feat ? 'Featured' : boost ? 'Boosted' : 'Standard'}",
+      "offers": {
+        "@type": "Offer",
+        "price": ${(weiToUsdc(l.extraBonus)).toFixed(2)},
+        "priceCurrency": "USDC",
+        "availability": "${l.completed || l.claimedCount >= l.maxClaims ? 'https://schema.org/Discontinued' : 'https://schema.org/InStock'}"
+      }
+    }
+  }`}).join(',\n    ')}
+  ]
 }
 </script>
 
@@ -450,6 +508,11 @@ async function main() {
   const json = generateJson(listings, featuredIds, generatedAt)
   writeFileSync(resolve(AI_DIR, 'listings.json'), json, 'utf-8')
   console.log(`   + public/ai/listings.json (${json.length} bytes)`)
+
+  // 写 search-index.json
+  const searchIdx = generateSearchIndex(listings)
+  writeFileSync(resolve(AI_DIR, 'search-index.json'), searchIdx, 'utf-8')
+  console.log(`   + public/ai/search-index.json (${searchIdx.length} bytes)`)
 
   console.log('Done.')
 }

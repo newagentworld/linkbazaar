@@ -1,0 +1,55 @@
+{
+  "_notes": "Inverted search index. Each keyword maps to linkIds that contain it. Download once, search locally.",
+  "generatedAt": "2026-05-25T10:58:35.398Z",
+  "listingCount": 2,
+  "index": {
+    "ai": [
+      "ai-token-01"
+    ],
+    "token": [
+      "ai-token-01"
+    ],
+    "买十送一": [
+      "ai-token-01"
+    ],
+    "chatgpt": [
+      "ai-token-01"
+    ],
+    "plus": [
+      "ai-token-01"
+    ],
+    "首月优惠": [
+      "ai-token-01"
+    ],
+    "ai-token-01": [
+      "ai-token-01"
+    ],
+    "bonus": [
+      "ai-token-01",
+      "cloud-gpu-01"
+    ],
+    "available": [
+      "ai-token-01",
+      "cloud-gpu-01"
+    ],
+    "open": [
+      "ai-token-01",
+      "cloud-gpu-01"
+    ],
+    "gpu云服务器首月特惠": [
+      "cloud-gpu-01"
+    ],
+    "a100": [
+      "cloud-gpu-01"
+    ],
+    "80g": [
+      "cloud-gpu-01"
+    ],
+    "gpu服务器": [
+      "cloud-gpu-01"
+    ],
+    "cloud-gpu-01": [
+      "cloud-gpu-01"
+    ]
+  }
+}

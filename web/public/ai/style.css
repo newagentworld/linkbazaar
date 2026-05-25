@@ -21,4 +21,5 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;max-width:600px}
 dt{color:#94a3b8;font-weight:600}
 dd{margin:0}
 .footer{margin-top:48px;padding-top:16px;border-top:1px solid #1e293b;color:#475569;font-size:0.8rem}
+.table-wrap{overflow-x:auto}
 @media(max-width:600px){table,thead,tbody,th,td,tr{display:block}th{display:none}td{padding-left:40%;position:relative}td::before{content:attr(data-label);position:absolute;left:8px;width:35%;font-weight:600;color:#94a3b8}}
