@@ -85,6 +85,7 @@ lib/
 .env.*
 !.env.example
 .deploy-key
+.wallet2-key
 *.key
 *.pem
 *.pfx

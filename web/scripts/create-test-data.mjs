@@ -1,14 +1,47 @@
+#!/usr/bin/env node
+/**
+ * LinkBazaar 测试数据创建脚本
+ *
+ * 用法:
+ *   node web/scripts/create-test-data.mjs
+ *
+ * 私钥来源:
+ *   - 部署者钱包: .deploy-key 文件 (gitignored)
+ *   - 领取钱包:   .wallet2-key 文件 (gitignored)
+ *
+ * 也可通过环境变量覆盖:
+ *   DEPLOYER_PK=0x... WALLET2_PK=0x... node web/scripts/create-test-data.mjs
+ */
 
 import { createWalletClient, createPublicClient, http, parseUnits } from 'viem'
 import { baseSepolia } from 'viem/chains'
 import { privateKeyToAccount } from 'viem/accounts'
-import { writeFileSync } from 'fs'
+import { writeFileSync, readFileSync, existsSync } from 'fs'
 
 const CONTRACT = '0xd96cd665d2497f1be856ea286f1cc40b18aa3033'
 const USDC = '0x02C4FC853B5DB68a13da2eFD951060F261aceA4E'
 
-const DEPLOYER_PK = '0x362e31cd4361198bbedf64ca904f8464c58cf0ba9875dd1a663bab8046c1cf01'
-const WALLET2_PK = '0x70d14c7613901c7bcf772dc9f10ac391810c0a4c836beba28994e36cfa877da9'
+// ── 私钥加载 ──────────────────────────────────────────────
+// 优先级: 环境变量 > 文件
+const DEPLOYER_PK = process.env.DEPLOYER_PK
+  || (existsSync('.deploy-key') && readFileSync('.deploy-key', 'utf8').trim())
+  || (existsSync('../.deploy-key') && readFileSync('../.deploy-key', 'utf8').trim())
+
+const WALLET2_PK = process.env.WALLET2_PK
+  || (existsSync('.wallet2-key') && readFileSync('.wallet2-key', 'utf8').trim())
+  || (existsSync('../.wallet2-key') && readFileSync('../.wallet2-key', 'utf8').trim())
+
+if (!DEPLOYER_PK) {
+  console.error('错误: 找不到部署者私钥。')
+  console.error('请创建 .deploy-key 文件（一行私钥，含 0x 前缀），或设置 DEPLOYER_PK 环境变量。')
+  process.exit(1)
+}
+if (!WALLET2_PK) {
+  console.error('错误: 找不到领取钱包私钥。')
+  console.error('请创建 .wallet2-key 文件（一行私钥，含 0x 前缀），或设置 WALLET2_PK 环境变量。')
+  process.exit(1)
+}
+// ──────────────────────────────────────────────────────────
 
 const ABI = [
   { type: 'function', name: 'createListing', inputs: [
