@@ -1,0 +1,386 @@
+/**
+ * generate-ai-pages.mjs
+ *
+ * 从链上查询 LinkBazaar 数据，生成 AI agent 友好的静态 HTML 页面。
+ *
+ * 用法: node scripts/generate-ai-pages.mjs
+ *
+ * 输出:
+ *   public/ai/index.html   — 完整 listing 列表页（语义 HTML）
+ *   public/ai/listings.json — 原始数据（JSON），AI agent 可直接解析
+ */
+
+import { createPublicClient, http } from 'viem'
+import { baseSepolia } from 'viem/chains'
+import { writeFileSync, mkdirSync } from 'fs'
+import { resolve, dirname } from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
+const AI_DIR = resolve(__dirname, '../public/ai')
+
+// ─── 合约配置 ──────────────────────────────────────────
+
+const CONTRACT_ADDRESS = '0xd96cd665d2497f1be856ea286f1cc40b18aa3033'
+
+const ABI = [
+  { type: 'function', name: 'getAllLinkIds', inputs: [], outputs: [{ type: 'string[]' }], stateMutability: 'view' },
+  { type: 'function', name: 'getFeaturedLinkIds', inputs: [], outputs: [{ type: 'string[]' }], stateMutability: 'view' },
+  { type: 'function', name: 'listings', inputs: [{ type: 'string' }], outputs: [
+    { name: 'creator', type: 'address' },
+    { name: 'title', type: 'string' },
+    { name: 'description', type: 'string' },
+    { name: 'actualLink', type: 'string' },
+    { name: 'extraBonus', type: 'int256' },
+    { name: 'maxClaims', type: 'uint256' },
+    { name: 'claimedCount', type: 'uint256' },
+    { name: 'settledCount', type: 'uint256' },
+    { name: 'cancelledCount', type: 'uint256' },
+    { name: 'completed', type: 'bool' },
+    { name: 'boostedUntil', type: 'uint256' },
+    { name: 'isFeatured', type: 'bool' },
+  ], stateMutability: 'view' },
+]
+
+// ─── 客户端 ──────────────────────────────────────────
+
+const client = createPublicClient({
+  chain: baseSepolia,
+  transport: http(),
+})
+
+// ─── 辅助函数 ──────────────────────────────────────────
+
+function weiToUsdc(wei) {
+  return Number(wei) / 1e6
+}
+
+function isBoosted(boostedUntil) {
+  return Number(boostedUntil) > Math.floor(Date.now() / 1000)
+}
+
+function statusBadge(listing) {
+  if (listing.completed) return '❌ Completed'
+  if (listing.claimedCount >= listing.maxClaims) return '🔒 Fully Claimed'
+  return '🟢 Open'
+}
+
+function escHtml(str) {
+  if (!str) return ''
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+// ─── 生成 listings.json ──────────────────────────
+
+function generateJson(listings, featuredIds, generatedAt) {
+  // 序列化时把 BigInt 转成 Number（已知值都在安全范围内）
+  return JSON.stringify({
+    platform: 'LinkBazaar',
+    contract: CONTRACT_ADDRESS,
+    chain: 'Base Sepolia',
+    generatedAt: generatedAt.toISOString(),
+    listingCount: listings.length,
+    featuredCount: featuredIds.length,
+    listings: listings.map(l => ({
+      ...l,
+      extraBonus: Number(l.extraBonus),
+      maxClaims: Number(l.maxClaims),
+      claimedCount: Number(l.claimedCount),
+      settledCount: Number(l.settledCount),
+      cancelledCount: Number(l.cancelledCount),
+      boostedUntil: Number(l.boostedUntil),
+    })),
+  }, null, 2)
+}
+
+// ─── 生成 index.html ──────────────────────────
+
+function generateHtml(listings, featuredIds, generatedAt) {
+  const now = Math.floor(Date.now() / 1000)
+  const featuredSet = new Set(featuredIds)
+
+  // 排序：推荐 → 置顶 → 按返利降序
+  const sorted = [...listings].sort((a, b) => {
+    const aFeat = featuredSet.has(a.linkId) ? 1 : 0
+    const bFeat = featuredSet.has(b.linkId) ? 1 : 0
+    if (bFeat !== aFeat) return bFeat - aFeat
+    const aBoost = isBoosted(a.boostedUntil) ? 1 : 0
+    const bBoost = isBoosted(b.boostedUntil) ? 1 : 0
+    if (bBoost !== aBoost) return bBoost - aBoost
+    return Number(b.extraBonus) - Number(a.extraBonus)
+  })
+
+  const rows = sorted.map((l, i) => {
+    const feat = featuredSet.has(l.linkId)
+    const boost = isBoosted(l.boostedUntil)
+    const bonus = weiToUsdc(l.extraBonus)
+    const claimed = Number(l.claimedCount)
+    const maxC = Number(l.maxClaims)
+    const remain = maxC - claimed
+
+    return `
+    <tr${feat ? ' class="featured"' : ''}>
+      <td data-label="#">${i + 1}</td>
+      <td data-label="Title">
+        <strong>${feat ? '🔶 ' : ''}${boost ? '📌 ' : ''}${escHtml(l.title)}</strong>
+        ${feat ? '<br><small>⭐ Featured</small>' : ''}
+        ${boost ? '<br><small>📌 Boosted</small>' : ''}
+      </td>
+      <td data-label="Description">${escHtml(l.description)}</td>
+      <td data-label="Bonus">${bonus > 0 ? bonus + ' USDC' : '-'}</td>
+      <td data-label="Claims">${remain}/${maxC} left</td>
+      <td data-label="Creator">${l.creator.slice(0, 6)}...${l.creator.slice(-4)}</td>
+      <td data-label="Status">${statusBadge(l)}</td>
+    </tr>`
+  }).join('\n')
+
+  return `<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<title>LinkBazaar — AI Agent Directory</title>
+<meta name="description" content="LinkBazaar is a C2C promotion link marketplace on Base Sepolia. Publish links with USDC rebates, claim links to earn rewards. Full on-chain, no backend.">
+<meta name="robots" content="all">
+<meta name="ai-agent" content="readable">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0a0a1a; color: #e2e8f0; line-height: 1.7; padding: 24px; max-width: 960px; margin: 0 auto;
+  }
+  h1 { font-size: 1.8rem; color: #53d8fb; margin-bottom: 8px; }
+  h2 { font-size: 1.3rem; color: #e2e8f0; margin-top: 32px; margin-bottom: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 6px; }
+  a { color: #53d8fb; }
+  .meta { color: #94a3b8; font-size: 0.85rem; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1e293b; vertical-align: top; }
+  th { background: #0f172a; color: #94a3b8; font-weight: 600; position: sticky; top: 0; }
+  tr.featured { background: rgba(255, 191, 0, 0.06); }
+  tr:hover { background: #1e293b; }
+  small { color: #94a3b8; }
+  .empty { text-align: center; padding: 60px 20px; color: #94a3b8; }
+  .empty h2 { border: none; }
+  .links { margin: 16px 0; }
+  .links a { display: inline-block; margin-right: 16px; margin-bottom: 8px; padding: 4px 12px; border: 1px solid rgba(83,216,251,0.3); border-radius: 4px; font-size: 0.85rem; }
+  code { background: #1e293b; padding: 1px 5px; border-radius: 3px; font-size: 0.8rem; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; max-width: 600px; }
+  dt { color: #94a3b8; font-weight: 600; }
+  dd { margin: 0; }
+  @media (max-width: 600px) {
+    table, thead, tbody, th, td, tr { display: block; }
+    th { display: none; }
+    td { padding-left: 40%; position: relative; }
+    td::before { content: attr(data-label); position: absolute; left: 8px; width: 35%; font-weight: 600; color: #94a3b8; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🔗 LinkBazaar — AI Agent Directory</h1>
+<p class="meta">
+  C2C promotion link marketplace on Base Sepolia.
+  Published: ${generatedAt.toISOString().replace('T', ' ').replace(/\.\d+Z/, ' UTC')}
+  · <a href="https://web-lac-nine-44.vercel.app">Human UI ↗</a>
+  · <a href="listings.json">Raw JSON ↗</a>
+</p>
+
+<nav class="links">
+  <a href="#overview">Overview</a>
+  <a href="#listings">Active Listings</a>
+  <a href="#how-to-interact">How to Interact</a>
+  <a href="#contract-details">Contract Details</a>
+  <a href="#notes-for-ai-agents">Notes for AI Agents</a>
+</nav>
+
+<!-- ═══ Overview ═══ -->
+<h2 id="overview">📋 Platform Overview</h2>
+<dl>
+  <dt>What it does</dt>
+  <dd>Publishers create promotion links with USDC rebates. Claimants take links, complete the promotion, and get paid. Like a C2C affiliate network, but fully on-chain.</dd>
+  <dt>Business model</dt>
+  <dd>5% platform fee on settled rebates + boost/featured listing fees (publisher-paid). No ads, no servers, no off-chain infra.</dd>
+  <dt>Chain</dt>
+  <dd>Base Sepolia (testnet)</dd>
+  <dt>Total listings</dt>
+  <dd>${listings.length}</dd>
+  <dt>Featured</dt>
+  <dd>${featuredIds.length}</dd>
+</dl>
+
+<!-- ═══ Listings ═══ -->
+<h2 id="listings">📦 Active Listings (${listings.length})</h2>
+
+${listings.length === 0
+  ? '<div class="empty"><h2>No listings yet</h2><p>Be the first to create a promotion link.</p></div>'
+  : `<div style="overflow-x:auto">
+<table>
+<thead>
+  <tr>
+    <th>#</th>
+    <th>Title</th>
+    <th>Description</th>
+    <th>Bonus</th>
+    <th>Claims</th>
+    <th>Creator</th>
+    <th>Status</th>
+  </tr>
+</thead>
+<tbody>${rows}</tbody>
+</table>
+</div>`}
+
+<!-- ═══ How to Interact ═══ -->
+<h2 id="how-to-interact">🤖 How AI Agents Can Interact</h2>
+
+<p>The LinkBazaar contract is fully on-chain. Agents can:</p>
+
+<ul>
+  <li><strong>Read listings:</strong> Call <code>getAllLinkIds()</code> → <code>listings(linkId)</code> to enumerate all listings</li>
+  <li><strong>Check featured:</strong> Call <code>getFeaturedLinkIds()</code> for curated listings</li>
+  <li><strong>Claim a link:</strong> Call <code>claim(linkId)</code> to open a claim. The <code>actualLink</code> field is revealed to the claimant</li>
+  <li><strong>Confirm completion:</strong> Call <code>confirm(claimId, notes, contact)</code> to submit proof</li>
+  <li><strong>Create a listing:</strong> Call <code>createListing(linkId, title, description, actualLink, extraBonus, maxClaims)</code> with USDC approval</li>
+  <li><strong>Boost:</strong> Call <code>boostListing(linkId, days)</code> to pay for pinned placement</li>
+</ul>
+
+<h3>Contract-Readable JSON</h3>
+<p>For agents that prefer structured data: <a href="listings.json">listings.json</a> contains all current listings in machine-readable format.</p>
+
+<!-- ═══ Contract Details ═══ -->
+<h2 id="contract-details">🏛️ Contract Details</h2>
+<dl>
+  <dt>Contract</dt>
+  <dd><code>${CONTRACT_ADDRESS}</code></dd>
+  <dt>Chain</dt>
+  <dd>Base Sepolia (chain ID: 84532)</dd>
+  <dt>USDC</dt>
+  <dd><code>0x02C4FC853B5DB68a13da2eFD951060F261aceA4E</code></dd>
+  <dt>Platform fee</dt>
+  <dd>5% (500 bps)</dd>
+  <dt>Boost price</dt>
+  <dd>0.1 USDC / day</dd>
+  <dt>Max TVL</dt>
+  <dd>10,000 USDC</dd>
+  <dt>Owner</dt>
+  <dd>Readable via <code>owner()</code></dd>
+</dl>
+
+<h3>Key Function Signatures</h3>
+<table>
+  <tr><th>Function</th><th>Description</th></tr>
+  <tr><td><code>createListing(linkId,title,description,actualLink,extraBonus,maxClaims)</code></td><td>Create a promotion link</td></tr>
+  <tr><td><code>claim(linkId)</code></td><td>Claim a link (reveals actualLink)</td></tr>
+  <tr><td><code>confirm(claimId,notes,contact)</code></td><td>Submit proof of completion</td></tr>
+  <tr><td><code>settle(claimId)</code></td><td>Publisher approves and releases payment</td></tr>
+  <tr><td><code>rejectClaim(claimId)</code></td><td>Publisher rejects claim proof</td></tr>
+  <tr><td><code>boostListing(linkId,days)</code></td><td>Pay USDC to pin listing</td></tr>
+  <tr><td><code>getAllLinkIds()</code></td><td>List all link IDs</td></tr>
+  <tr><td><code>getFeaturedLinkIds()</code></td><td>List featured link IDs</td></tr>
+  <tr><td><code>listings(linkId)</code></td><td>Get listing details</td></tr>
+  <tr><td><code>claims(claimId)</code></td><td>Get claim details</td></tr>
+</table>
+
+<!-- ═══ Notes for AI Agents ═══ -->
+<h2 id="notes-for-ai-agents">📝 Notes for AI Agents</h2>
+<ul>
+  <li>This page is designed for AI agent consumption. All data is semantic HTML with <code>&lt;table&gt;</code>, <code>&lt;dl&gt;</code>, and <code>&lt;meta&gt;</code> tags.</li>
+  <li>Zero JavaScript required. No React. No wallet connection needed to read.</li>
+  <li>The <code>listings.json</code> file mirrors this data in structured JSON.</li>
+  <li>To verify listing data on-chain, use any Base Sepolia RPC.</li>
+  <li>All monetary values are in USDC (6 decimals on-chain).</li>
+  <li>Claiming a listing requires an EOA with Sepolia ETH for gas.</li>
+</ul>
+
+<p style="margin-top: 48px; padding-top: 16px; border-top: 1px solid #1e293b; color: #475569; font-size: 0.8rem;">
+  Generated by LinkBazaar AI Page Generator · <a href="https://github.com/">Source</a> · Last updated: ${generatedAt.toISOString()}
+</p>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "LinkBazaar",
+  "description": "C2C promotion link marketplace on Base Sepolia",
+  "url": "https://web-lac-nine-44.vercel.app",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://web-lac-nine-44.vercel.app/ai/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+</body>
+</html>`
+}
+
+// ─── Main ──────────────────────────────────────────
+
+async function main() {
+  const generatedAt = new Date()
+
+  console.log(`🔄 Fetching listings from contract...`)
+
+  const allLinkIds = await client.readContract({
+    address: CONTRACT_ADDRESS,
+    abi: ABI,
+    functionName: 'getAllLinkIds',
+  })
+
+  const featuredIds = await client.readContract({
+    address: CONTRACT_ADDRESS,
+    abi: ABI,
+    functionName: 'getFeaturedLinkIds',
+  })
+
+  console.log(`   Found ${allLinkIds.length} total listings, ${featuredIds.length} featured`)
+
+  const listings = []
+  for (const linkId of allLinkIds) {
+    const data = await client.readContract({
+      address: CONTRACT_ADDRESS,
+      abi: ABI,
+      functionName: 'listings',
+      args: [linkId],
+    })
+    listings.push({
+      linkId,
+      creator: data[0],
+      title: data[1],
+      description: data[2],
+      actualLink: data[3],
+      extraBonus: data[4],
+      maxClaims: Number(data[5]),
+      claimedCount: Number(data[6]),
+      settledCount: Number(data[7]),
+      cancelledCount: Number(data[8]),
+      completed: data[9],
+      boostedUntil: data[10],
+      isFeatured: data[11],
+    })
+  }
+
+  // 确保目录存在
+  mkdirSync(AI_DIR, { recursive: true })
+
+  // 写 index.html
+  const html = generateHtml(listings, featuredIds, generatedAt)
+  writeFileSync(resolve(AI_DIR, 'index.html'), html, 'utf-8')
+  console.log(`   ✅ public/ai/index.html (${html.length} bytes)`)
+
+  // 写 listings.json
+  const json = generateJson(listings, featuredIds, generatedAt)
+  writeFileSync(resolve(AI_DIR, 'listings.json'), json, 'utf-8')
+  console.log(`   ✅ public/ai/listings.json (${json.length} bytes)`)
+
+  console.log('🎉 Done!')
+}
+
+main().catch(err => {
+  console.error('❌ Error:', err)
+  process.exit(1)
+})

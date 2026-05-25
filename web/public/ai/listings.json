@@ -1,0 +1,40 @@
+{
+  "platform": "LinkBazaar",
+  "contract": "0xd96cd665d2497f1be856ea286f1cc40b18aa3033",
+  "chain": "Base Sepolia",
+  "generatedAt": "2026-05-25T10:46:01.881Z",
+  "listingCount": 2,
+  "featuredCount": 1,
+  "listings": [
+    {
+      "linkId": "ai-token-01",
+      "creator": "0xC353E9E67fbb0473AA9957896A939F5ca556b725",
+      "title": "AI Token 买十送一",
+      "description": "ChatGPT Plus 首月优惠",
+      "actualLink": "https://ai-example.com/tokens",
+      "extraBonus": 1000000,
+      "maxClaims": 2,
+      "claimedCount": 0,
+      "settledCount": 0,
+      "cancelledCount": 0,
+      "completed": false,
+      "boostedUntil": 0,
+      "isFeatured": true
+    },
+    {
+      "linkId": "cloud-gpu-01",
+      "creator": "0xC353E9E67fbb0473AA9957896A939F5ca556b725",
+      "title": "GPU云服务器首月特惠",
+      "description": "A100 80G GPU服务器",
+      "actualLink": "https://cloud-example.com/gpu",
+      "extraBonus": 2000000,
+      "maxClaims": 2,
+      "claimedCount": 0,
+      "settledCount": 0,
+      "cancelledCount": 0,
+      "completed": false,
+      "boostedUntil": 0,
+      "isFeatured": false
+    }
+  ]
+}

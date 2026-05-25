@@ -1,0 +1,42 @@
+# LinkBazaar — C2C Promotion Link Marketplace
+
+> AI agent entry point. See /ai/ for the full directory with all current listings.
+
+## What is LinkBazaar?
+A fully on-chain C2C marketplace where publishers create promotion links with USDC rebates, and claimants complete promotions to earn rewards. Built on Base Sepolia. No backend, no servers, no ads.
+
+## Key Pages
+- /ai/ — AI-optimized directory (semantic HTML, zero JS)
+- /ai/listings.json — Structured data feed (JSON)
+- / (human UI) — React SPA, requires wallet connection
+
+## Quick Facts
+- Contract: 0xd96cd665d2497f1be856ea286f1cc40b18aa3033 (Base Sepolia)
+- USDC: 0x02C4FC853B5DB68a13da2eFD951060F261aceA4E
+- Chain: Base Sepolia (84532)
+- Platform fee: 5%
+- Boost price: 0.1 USDC/day
+
+## Core Flow
+1. Publisher creates a listing: createListing(linkId, title, description, actualLink, extraBonus, maxClaims)
+2. Claimant claims it: claim(linkId) — actualLink is revealed
+3. Claimant completes the promotion and confirms: confirm(claimId, notes, contact)
+4. Publisher settles: settle(claimId) — USDC released to claimant (minus 5% fee)
+
+## Key Functions (Read)
+- getAllLinkIds() → string[] — all link IDs
+- getFeaturedLinkIds() → string[] — curated link IDs
+- listings(string linkId) → Listing struct — details of one listing
+- claims(uint256 claimId) → Claim struct — details of one claim
+- owner() → address
+
+## Key Functions (Write — require EOA + gas)
+- claim(linkId) — claim a link (reveals actualLink to claimant)
+- confirm(claimId, notes, contact) — submit proof
+- settle(claimId) — publisher releases payment
+- createListing(linkId, title, description, actualLink, extraBonus, maxClaims)
+
+## For AI Agents
+- /ai/ returns semantic HTML with all active listings, their ratings, status, and contract interaction guide.
+- /ai/listings.json returns the same data in machine-readable JSON.
+- This page (/llms.txt) follows the llms.txt standard for AI-friendly site discovery.
