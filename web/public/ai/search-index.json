@@ -1,6 +1,6 @@
 {
   "_notes": "Inverted search index. Each keyword maps to linkIds that contain it. Download once, search locally.",
-  "generatedAt": "2026-05-25T10:58:35.398Z",
+  "generatedAt": "2026-05-25T11:02:50.403Z",
   "listingCount": 2,
   "index": {
     "ai": [

@@ -491,6 +491,11 @@ async function main() {
     })
   }
 
+  // 过滤：AI 目录只显示 Open 的 listing（已领完/已完成的不展示）
+  const activeListings = listings.filter(l => !l.completed && Number(l.claimedCount) < Number(l.maxClaims))
+  const activeFeaturedIds = featuredIds.filter(id => activeListings.some(l => l.linkId === id))
+  console.log(`   Active listings: ${activeListings.length} (${listings.length - activeListings.length} completed/full hidden), ${activeFeaturedIds.length} featured`)
+
   // 确保目录存在
   mkdirSync(AI_DIR, { recursive: true })
 
@@ -499,18 +504,18 @@ async function main() {
   writeFileSync(resolve(AI_DIR, 'style.css'), css, 'utf-8')
   console.log(`   + public/ai/style.css (${css.length} bytes)`)
 
-  // 写 index.html
-  const html = generateHtml(listings, featuredIds, generatedAt)
+  // 写 index.html — 只用 active
+  const html = generateHtml(activeListings, activeFeaturedIds, generatedAt)
   writeFileSync(resolve(AI_DIR, 'index.html'), html, 'utf-8')
   console.log(`   + public/ai/index.html (${html.length} bytes)`)
 
-  // 写 listings.json
+  // 写 listings.json — 保留全部数据（供历史查证）
   const json = generateJson(listings, featuredIds, generatedAt)
   writeFileSync(resolve(AI_DIR, 'listings.json'), json, 'utf-8')
   console.log(`   + public/ai/listings.json (${json.length} bytes)`)
 
-  // 写 search-index.json
-  const searchIdx = generateSearchIndex(listings)
+  // 写 search-index.json — 只用 active
+  const searchIdx = generateSearchIndex(activeListings)
   writeFileSync(resolve(AI_DIR, 'search-index.json'), searchIdx, 'utf-8')
   console.log(`   + public/ai/search-index.json (${searchIdx.length} bytes)`)
 
