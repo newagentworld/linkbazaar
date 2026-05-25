@@ -1,220 +1,772 @@
-const abi = [
-  // ─── 读函数 ───
-  {
-    type: "function", name: "usdc", inputs: [], outputs: [{ type: "address" }],
-    stateMutability: "view",
-  },
-  {
-    type: "function", name: "platformFee", inputs: [], outputs: [{ type: "uint256" }],
-    stateMutability: "view",
-  },
-  {
-    type: "function", name: "platformWallet", inputs: [], outputs: [{ type: "address" }],
-    stateMutability: "view",
-  },
-  {
-    type: "function", name: "totalValueLocked", inputs: [], outputs: [{ type: "uint256" }],
-    stateMutability: "view",
-  },
-  {
-    type: "function", name: "nextClaimId", inputs: [], outputs: [{ type: "uint256" }],
-    stateMutability: "view",
-  },
-  {
-    type: "function", name: "MAX_TVL", inputs: [], outputs: [{ type: "uint256" }],
-    stateMutability: "view",
-  },
-  {
-    type: "function", name: "listings",
-    inputs: [{ type: "string", name: "linkId" }],
-    outputs: [
-      { type: "address", name: "creator" },
-      { type: "int256", name: "extraBonus" },
-      { type: "uint256", name: "maxClaims" },
-      { type: "uint256", name: "claimedCount" },
-      { type: "uint256", name: "settledCount" },
-      { type: "uint256", name: "cancelledCount" },
-      { type: "bool", name: "completed" },
-    ],
-    stateMutability: "view",
-  },
-  {
-    type: "function", name: "claims",
-    inputs: [{ type: "uint256", name: "claimId" }],
-    outputs: [
-      { type: "string", name: "linkId" },
-      { type: "address", name: "claimant" },
-      { type: "uint8", name: "status" },  // 0=Pending 1=Confirmed 2=Settled 3=Cancelled
-      { type: "uint256", name: "createdAt" },
-      { type: "uint256", name: "confirmedAt" },
-    ],
-    stateMutability: "view",
-  },
-  {
-    type: "function", name: "hasClaimed",
-    inputs: [{ type: "string" }, { type: "address" }],
-    outputs: [{ type: "bool" }],
-    stateMutability: "view",
-  },
-  // ─── 写函数 ───
-  {
-    type: "function", name: "createListing",
-    inputs: [
-      { type: "string", name: "linkId" },
-      { type: "int256", name: "extraBonus" },
-      { type: "uint256", name: "maxClaims" },
-    ],
-    outputs: [],
-    stateMutability: "nonpayable",
-  },
-  {
-    type: "function", name: "claim",
-    inputs: [{ type: "string", name: "linkId" }],
-    outputs: [],
-    stateMutability: "nonpayable",
-  },
-  {
-    type: "function", name: "confirm",
-    inputs: [{ type: "uint256", name: "claimId" }],
-    outputs: [],
-    stateMutability: "nonpayable",
-  },
-  {
-    type: "function", name: "settle",
-    inputs: [{ type: "uint256", name: "claimId" }],
-    outputs: [],
-    stateMutability: "nonpayable",
-  },
-  {
-    type: "function", name: "autoSettle",
-    inputs: [{ type: "uint256", name: "claimId" }],
-    outputs: [],
-    stateMutability: "nonpayable",
-  },
-  {
-    type: "function", name: "cancel",
-    inputs: [{ type: "uint256", name: "claimId" }],
-    outputs: [],
-    stateMutability: "nonpayable",
-  },
-  {
-    type: "function", name: "pause",
-    inputs: [], outputs: [], stateMutability: "nonpayable",
-  },
-  {
-    type: "function", name: "unpause",
-    inputs: [], outputs: [], stateMutability: "nonpayable",
-  },
-  {
-    type: "function", name: "setPlatformFee",
-    inputs: [{ type: "uint256", name: "newFee" }],
-    outputs: [], stateMutability: "nonpayable",
-  },
-  {
-    type: "function", name: "setPlatformWallet",
-    inputs: [{ type: "address", name: "newWallet" }],
-    outputs: [], stateMutability: "nonpayable",
-  },
-  // ─── 事件 ───
-  {
-    type: "event", name: "ListingCreated",
-    inputs: [
-      { indexed: true, type: "string", name: "linkId" },
-      { indexed: true, type: "address", name: "creator" },
-      { indexed: false, type: "int256", name: "extraBonus" },
-      { indexed: false, type: "uint256", name: "maxClaims" },
-    ],
-  },
-  {
-    type: "event", name: "Claimed",
-    inputs: [
-      { indexed: true, type: "uint256", name: "claimId" },
-      { indexed: true, type: "string", name: "linkId" },
-      { indexed: true, type: "address", name: "claimant" },
-    ],
-  },
-  {
-    type: "event", name: "Confirmed",
-    inputs: [{ indexed: true, type: "uint256", name: "claimId" }],
-  },
-  {
-    type: "event", name: "Settled",
-    inputs: [
-      { indexed: true, type: "uint256", name: "claimId" },
-      { indexed: false, type: "uint256", name: "rewardAmount" },
-      { indexed: false, type: "uint256", name: "feeAmount" },
-    ],
-  },
-  {
-    type: "event", name: "AutoSettled",
-    inputs: [{ indexed: true, type: "uint256", name: "claimId" }],
-  },
-  {
-    type: "event", name: "Cancelled",
-    inputs: [{ indexed: true, type: "uint256", name: "claimId" }],
-  },
-  {
-    type: "event", name: "ListingCompleted",
-    inputs: [{ indexed: true, type: "string", name: "linkId" }],
-  },
-  {
-    type: "event", name: "PlatformFeeUpdated",
-    inputs: [
-      { indexed: false, type: "uint256", name: "oldFee" },
-      { indexed: false, type: "uint256", name: "newFee" },
-    ],
-  },
-  {
-    type: "event", name: "PlatformWalletUpdated",
-    inputs: [
-      { indexed: true, type: "address", name: "oldWallet" },
-      { indexed: true, type: "address", name: "newWallet" },
-    ],
-  },
-];
+// LinkBazaar v9 — 纯发布者付费模式，actualLink 链上存前端仅领取后显示
+export const CONTRACT_ADDRESS = '0xf9a918229986e55ade8315842c0c559ffd0e940a'
+export const USDC_ADDRESS = '0x02C4FC853B5DB68a13da2eFD951060F261aceA4E'
+export const DEPLOY_BLOCK = 0n
 
-// Base Sepolia USDC (Circle testnet)
-const USDC_ADDRESS = "0x036CbD53842c5426634e7929541eC2318f3dCF7e";
-
-// 已部署到 Base Sepolia
-const CONTRACT_ADDRESS = "0xac8e56cDF49f595dd19bb1b03c839BAd7170d361";
-
-const USDC_ABI = [
+export const CONTRACT_ABI = [
   {
-    type: "function", name: "approve",
-    inputs: [
-      { type: "address", name: "spender" },
-      { type: "uint256", name: "value" },
+    "type": "function",
+    "name": "FEE_DENOMINATOR",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
     ],
-    outputs: [{ type: "bool" }],
-    stateMutability: "nonpayable",
+    "stateMutability": "view"
   },
   {
-    type: "function", name: "allowance",
-    inputs: [
-      { type: "address", name: "owner" },
-      { type: "address", name: "spender" },
+    "type": "function",
+    "name": "MAX_FEE",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
     ],
-    outputs: [{ type: "uint256" }],
-    stateMutability: "view",
+    "stateMutability": "view"
   },
   {
-    type: "function", name: "balanceOf",
-    inputs: [{ type: "address", name: "account" }],
-    outputs: [{ type: "uint256" }],
-    stateMutability: "view",
+    "type": "function",
+    "name": "MAX_TVL",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
-    type: "function", name: "decimals",
-    inputs: [],
-    outputs: [{ type: "uint8" }],
-    stateMutability: "view",
+    "type": "function",
+    "name": "cancel",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
-];
+  {
+    "type": "function",
+    "name": "claim",
+    "inputs": [
+      {
+        "name": "linkId",
+        "type": "string",
+        "internalType": "string"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "claims",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "linkId",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "claimant",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "status",
+        "type": "uint8",
+        "internalType": "enum LinkBazaar.ClaimStatus"
+      },
+      {
+        "name": "createdAt",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "confirmedAt",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "contact",
+        "type": "string",
+        "internalType": "string"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "confirm",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "contact",
+        "type": "string",
+        "internalType": "string"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "createListing",
+    "inputs": [
+      {
+        "name": "linkId",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "actualLink",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "extraBonus",
+        "type": "int256",
+        "internalType": "int256"
+      },
+      {
+        "name": "maxClaims",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "getActualLink",
+    "inputs": [
+      {
+        "name": "linkId",
+        "type": "string",
+        "internalType": "string"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "string",
+        "internalType": "string"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getAllLinkIds",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "string[]",
+        "internalType": "string[]"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getLinkIdCount",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "hasClaimed",
+    "inputs": [
+      {
+        "name": "",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "listings",
+    "inputs": [
+      {
+        "name": "",
+        "type": "string",
+        "internalType": "string"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "creator",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "actualLink",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "extraBonus",
+        "type": "int256",
+        "internalType": "int256"
+      },
+      {
+        "name": "maxClaims",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "claimedCount",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "settledCount",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "cancelledCount",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "completed",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "nextClaimId",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "owner",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "pause",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "paused",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "platformFee",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "platformWallet",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "rejectClaim",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "renounceOwnership",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setPlatformFee",
+    "inputs": [
+      {
+        "name": "newFee",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setPlatformWallet",
+    "inputs": [
+      {
+        "name": "newWallet",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "settle",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "totalValueLocked",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "transferOwnership",
+    "inputs": [
+      {
+        "name": "newOwner",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "unpause",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "usdc",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IERC20"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "event",
+    "name": "Cancelled",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "Claimed",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "linkId",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      },
+      {
+        "name": "claimant",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "Confirmed",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      },
+      {
+        "name": "contact",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ListingCompleted",
+    "inputs": [
+      {
+        "name": "linkId",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ListingCreated",
+    "inputs": [
+      {
+        "name": "linkId",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      },
+      {
+        "name": "creator",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "extraBonus",
+        "type": "int256",
+        "indexed": false,
+        "internalType": "int256"
+      },
+      {
+        "name": "maxClaims",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "OwnershipTransferred",
+    "inputs": [
+      {
+        "name": "previousOwner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "newOwner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "Paused",
+    "inputs": [
+      {
+        "name": "account",
+        "type": "address",
+        "indexed": false,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "PlatformFeeUpdated",
+    "inputs": [
+      {
+        "name": "oldFee",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "newFee",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "PlatformWalletUpdated",
+    "inputs": [
+      {
+        "name": "oldWallet",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "newWallet",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "Rejected",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "Settled",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "rewardAmount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "feeAmount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "Unpaused",
+    "inputs": [
+      {
+        "name": "account",
+        "type": "address",
+        "indexed": false,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "EnforcedPause",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ExpectedPause",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "OwnableInvalidOwner",
+    "inputs": [
+      {
+        "name": "owner",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "OwnableUnauthorizedAccount",
+    "inputs": [
+      {
+        "name": "account",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "ReentrancyGuardReentrantCall",
+    "inputs": []
+  }
+]
 
-export {
-  abi as CONTRACT_ABI,
-  USDC_ABI,
-  CONTRACT_ADDRESS,
-  USDC_ADDRESS,
-};
+export const USDC_ABI = [
+  { type: 'function', name: 'approve', inputs: [{ name: 'spender', type: 'address' }, { name: 'amount', type: 'uint256' }], outputs: [{ name: '', type: 'bool' }], stateMutability: 'nonpayable' },
+  { type: 'function', name: 'allowance', inputs: [{ name: 'owner', type: 'address' }, { name: 'spender', type: 'address' }], outputs: [{ name: '', type: 'uint256' }], stateMutability: 'view' },
+  { type: 'function', name: 'balanceOf', inputs: [{ name: 'account', type: 'address' }], outputs: [{ name: '', type: 'uint256' }], stateMutability: 'view' },
+  { type: 'function', name: 'decimals', inputs: [], outputs: [{ name: '', type: 'uint8' }], stateMutability: 'view' },
+  { type: 'function', name: 'mint', inputs: [{ name: 'to', type: 'address' }, { name: 'amount', type: 'uint256' }], outputs: [], stateMutability: 'nonpayable' },
+]
+

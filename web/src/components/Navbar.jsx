@@ -3,7 +3,8 @@ import { ConnectButton } from '@rainbow-me/rainbowkit'
 
 const navLinks = [
   { path: '/', label: '首页' },
-  { path: '/create', label: '创建链接' },
+  { path: '/explore', label: '探索' },
+  { path: '/create', label: '发布' },
   { path: '/dashboard', label: '我的' },
 ]
 
@@ -12,8 +13,8 @@ export default function Navbar() {
 
   return (
     <nav style={{
-      background: '#fff',
-      borderBottom: '1px solid #e2e8f0',
+      background: '#0f0f25',
+      borderBottom: '1px solid rgba(83,216,251,0.1)',
       padding: '0 16px',
       position: 'sticky',
       top: 0,
@@ -29,14 +30,14 @@ export default function Navbar() {
       }}>
         <Link to="/" style={{
           fontSize: 20,
-          fontWeight: 700,
-          color: '#1e293b',
+          fontWeight: 800,
+          color: '#53d8fb',
           textDecoration: 'none',
         }}>
           LinkBazaar
         </Link>
 
-        <div style={{ display: 'flex', gap: 8, flex: 1 }}>
+        <div style={{ display: 'flex', gap: 4, flex: 1 }}>
           {navLinks.map(link => (
             <Link
               key={link.path}
@@ -46,8 +47,8 @@ export default function Navbar() {
                 borderRadius: 6,
                 fontSize: 14,
                 fontWeight: location.pathname === link.path ? 600 : 400,
-                color: location.pathname === link.path ? '#3b82f6' : '#64748b',
-                background: location.pathname === link.path ? '#eff6ff' : 'transparent',
+                color: location.pathname === link.path ? '#53d8fb' : '#94a3b8',
+                background: location.pathname === link.path ? 'rgba(83,216,251,0.1)' : 'transparent',
                 textDecoration: 'none',
                 transition: 'all 0.15s',
               }}

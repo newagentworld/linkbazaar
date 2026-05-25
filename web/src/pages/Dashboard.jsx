@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useAccount, usePublicClient, useWriteContract, useWaitForTransactionReceipt } from 'wagmi'
+import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
 import { CONTRACT_ADDRESS, CONTRACT_ABI } from '../contract'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { Link } from 'react-router-dom'
 
 const CLAIM_STATUS = ['Pending', 'Confirmed', 'Settled', 'Cancelled']
 
@@ -13,61 +14,133 @@ const STATUS_COLORS = {
   'Cancelled': '#94a3b8',
 }
 
+const formatUSDC = (raw) => {
+  const rawBig = BigInt(raw)
+  const isNeg = rawBig < 0n
+  const abs = isNeg ? -rawBig : rawBig
+  const intPart = abs / 1_000_000n
+  const decPart = (abs % 1_000_000n).toString().padStart(6, '0').replace(/0+$/, '')
+  const dec = decPart ? '.' + decPart : ''
+  return (isNeg ? '-' : '+') + intPart.toString() + dec
+}
+
 export default function Dashboard() {
   const { address, isConnected } = useAccount()
   const publicClient = usePublicClient()
   const [tab, setTab] = useState('listings')
   const [actionLoading, setActionLoading] = useState(null)
+  const [confirmModal, setConfirmModal] = useState(null) // { claimId } or null
+  const [confirmNotes, setConfirmNotes] = useState('')
+  const [confirmContact, setConfirmContact] = useState('')
+
+  const [listingsPage, setListingsPage] = useState(1)
+  const [claimsPage, setClaimsPage] = useState(1)
+  const PAGE_SIZE = 5
 
   const { writeContractAsync } = useWriteContract()
 
-  // Fetch ListingCreated events
-  const { data: listingEvents } = useQuery({
-    queryKey: ['listingEvents'],
+  // 获取所有 linkId
+  const { data: allLinkIds } = useQuery({
+    queryKey: ['dashboardLinkIds'],
     queryFn: async () => {
-      const logs = await publicClient.getLogs({
+      return publicClient.readContract({
         address: CONTRACT_ADDRESS,
-        event: {
-          type: 'event', name: 'ListingCreated',
-          inputs: [
-            { indexed: true, type: 'string', name: 'linkId' },
-            { indexed: true, type: 'address', name: 'creator' },
-            { indexed: false, type: 'int256', name: 'extraBonus' },
-            { indexed: false, type: 'uint256', name: 'maxClaims' },
-          ],
-        },
-        fromBlock: 0n,
-        toBlock: 'latest',
+        abi: CONTRACT_ABI,
+        functionName: 'getAllLinkIds',
       })
-      return logs
     },
     enabled: !!publicClient && !!address,
+    refetchInterval: 5000,
   })
 
-  // Fetch Claimed events
-  const { data: claimEvents } = useQuery({
-    queryKey: ['claimEvents'],
+  // 读取每个 listing 的详情
+  const { data: listingsData } = useQuery({
+    queryKey: ['dashboardListings', allLinkIds],
     queryFn: async () => {
-      const logs = await publicClient.getLogs({
-        address: CONTRACT_ADDRESS,
-        event: {
-          type: 'event', name: 'Claimed',
-          inputs: [
-            { indexed: true, type: 'uint256', name: 'claimId' },
-            { indexed: true, type: 'string', name: 'linkId' },
-            { indexed: true, type: 'address', name: 'claimant' },
-          ],
-        },
-        fromBlock: 0n,
-        toBlock: 'latest',
-      })
-      return logs
+      if (!allLinkIds || allLinkIds.length === 0) return []
+      const results = await Promise.all(
+        allLinkIds.map(async (linkId) => {
+          const data = await publicClient.readContract({
+            address: CONTRACT_ADDRESS,
+            abi: CONTRACT_ABI,
+            functionName: 'listings',
+            args: [linkId],
+          })
+          return { linkId, data }
+        })
+      )
+      return results
     },
-    enabled: !!publicClient && !!address,
+    enabled: !!publicClient && !!allLinkIds && !!address,
+    refetchInterval: 5000,
   })
 
-  const myListings = (listingEvents || []).filter(e => e.args?.creator?.toLowerCase() === address?.toLowerCase())
-  const myClaims = (claimEvents || []).filter(e => e.args?.claimant?.toLowerCase() === address?.toLowerCase())
+  // 我的发布
+  const myListings = (listingsData || []).filter(
+    item => item.data && item.data[0]?.toLowerCase() === address?.toLowerCase()
+  )
+  const pagedListings = myListings.slice((listingsPage - 1) * PAGE_SIZE, listingsPage * PAGE_SIZE)
+
+  // 获取所有 claim 记录
+  const { data: allClaims } = useQuery({
+    queryKey: ['allClaims'],
+    queryFn: async () => {
+      const totalClaims = await publicClient.readContract({
+        address: CONTRACT_ADDRESS,
+        abi: CONTRACT_ABI,
+        functionName: 'nextClaimId',
+      })
+      const results = []
+      for (let i = 0n; i < totalClaims; i++) {
+        const claim = await publicClient.readContract({
+          address: CONTRACT_ADDRESS,
+          abi: CONTRACT_ABI,
+          functionName: 'claims',
+          args: [i],
+        })
+        results.push({ claimId: i, data: claim })
+        if (i > 100n) break
+      }
+      return results
+    },
+    enabled: !!publicClient,
+    refetchInterval: 5000,
+  })
+
+  // 我的领取（按地址过滤）
+  const myClaims = (allClaims || []).filter(
+    item => item.data[1]?.toLowerCase() === address?.toLowerCase()
+  )
+  const pagedClaims = myClaims.slice((claimsPage - 1) * PAGE_SIZE, claimsPage * PAGE_SIZE)
+
+  // 为每个 listing 查找关联的 claims
+  const listingClaims = (linkId) => {
+    return (allClaims || []).filter(item => item.data[0] === linkId)
+  }
+
+  // 确认我的发布中每个 claim 的 creator
+  const getClaimCreator = (linkId) => {
+    const listing = (listingsData || []).find(l => l.linkId === linkId)
+    return listing?.data?.[0]
+  }
+
+  const handleConfirmWithEvidence = async (claimId) => {
+    setActionLoading('confirm')
+    try {
+      await writeContractAsync({
+        address: CONTRACT_ADDRESS,
+        abi: CONTRACT_ABI,
+        functionName: 'confirm',
+        args: [BigInt(claimId), confirmNotes, confirmContact],
+      })
+      setConfirmModal(null)
+      setConfirmNotes('')
+      setConfirmContact('')
+    } catch (e) {
+      alert(`确认失败: ${e.shortMessage || e.message}`)
+    }
+    setActionLoading(null)
+  }
 
   const handleAction = async (fn, args, label) => {
     setActionLoading(label)
@@ -99,48 +172,306 @@ export default function Dashboard() {
 
       {/* Tabs */}
       <div style={{ display: 'flex', gap: 0, marginBottom: 24, borderBottom: '2px solid #e2e8f0' }}>
-        <TabBtn active={tab === 'listings'} onClick={() => setTab('listings')}>
+        <TabBtn active={tab === 'listings'} onClick={() => { setTab('listings'); setListingsPage(1) }}>
           我的发布 ({myListings.length})
         </TabBtn>
-        <TabBtn active={tab === 'claims'} onClick={() => setTab('claims')}>
-          我的领取 ({myClaims.length})
+        <TabBtn active={tab === 'claims'} onClick={() => { setTab('claims'); setClaimsPage(1) }}>
+          我的领取 ({(myClaims || []).length})
         </TabBtn>
       </div>
 
+      {/* 信誉档案 */}
+      <div style={{
+        background: '#f8fafc', borderRadius: 10, border: '1px solid #e2e8f0',
+        padding: '14px 18px', marginBottom: 20, display: 'flex', gap: 24, flexWrap: 'wrap',
+      }}>
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
+            🔵 作为发布者
+          </div>
+          {(() => {
+            const settled = myListings.reduce((s, l) => s + BigInt(l.data[7]), 0n)
+            const cancelled = myListings.reduce((s, l) => s + BigInt(l.data[8]), 0n)
+            const total = settled + cancelled
+            const rate = total > 0n ? Number(settled * 100n / total) : null
+            return (
+              <div style={{ fontSize: 13, color: '#64748b' }}>
+                链接: {myListings.length} 个 | 结算: {settled.toString()} 笔 | 驳回: {cancelled.toString()} 笔
+                {rate !== null && (
+                  <span style={{ marginLeft: 8, fontWeight: 600, color: rate >= 80 ? '#10b981' : '#ef4444' }}>
+                    | 放款率: {rate}%
+                  </span>
+                )}
+                {rate === null && <span style={{ marginLeft: 8, color: '#94a3b8' }}>| 暂无数据</span>}
+              </div>
+            )
+          })()}
+        </div>
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
+            🟢 作为领取者
+          </div>
+          {(() => {
+            const settled = (myClaims || []).filter(c => Number(c.data[2]) === 2).length // status 2 = Settled
+            const cancelled = (myClaims || []).filter(c => Number(c.data[2]) === 3).length // status 3 = Cancelled
+            const total = settled + cancelled
+            const rate = total > 0 ? Math.round(settled * 100 / total) : null
+            return (
+              <div style={{ fontSize: 13, color: '#64748b' }}>
+                领取: {(myClaims || []).length} 次 | 成交: {settled} 次 | 取消/驳回: {cancelled} 次
+                {rate !== null && (
+                  <span style={{ marginLeft: 8, fontWeight: 600, color: rate >= 80 ? '#10b981' : '#ef4444' }}>
+                    | 成交率: {rate}%
+                  </span>
+                )}
+                {rate === null && <span style={{ marginLeft: 8, color: '#94a3b8' }}>| 暂无数据</span>}
+              </div>
+            )
+          })()}
+        </div>
+      </div>
+
+      {/* 我的发布 Tab */}
       {tab === 'listings' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {myListings.length === 0 && (
             <p style={{ color: '#94a3b8', textAlign: 'center', marginTop: 48 }}>暂无发布</p>
           )}
-          {myListings.map((e, i) => (
-            <ListingCard
-              key={i}
-              event={e}
-              actionLoading={actionLoading}
-              onAction={handleAction}
-              publicClient={publicClient}
-            />
-          ))}
+          {pagedListings.map((item, i) => {
+            const d = item.data
+            const extraBonus = d[4]
+            const maxClaims = d[5]
+            const claimedCount = d[6]
+            const completed = d[9]
+            const claimList = listingClaims(item.linkId)
+
+            return (
+              <div key={i} style={{
+                background: '#fff', borderRadius: 10, border: '1px solid #e2e8f0', padding: 16,
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                      {item.linkId}
+                      {completed && <span style={{ marginLeft: 8, fontSize: 12, color: '#10b981' }}>✅ 已完成</span>}
+                    </div>
+                    <div style={{ fontSize: 13, color: '#64748b' }}>
+                      返利: <b>{extraBonus >= 0n ? '+' : ''}{formatUSDC(extraBonus)} USDC</b> | 领取: {claimedCount.toString()}/{maxClaims.toString()}
+                    </div>
+                  </div>
+                  <Link 
+                    to={`/dashboard/listing/${encodeURIComponent(item.linkId)}/claims`}
+                    style={{ 
+                      fontSize: 13, color: '#3b82f6', textDecoration: 'none', 
+                      padding: '6px 12px', borderRadius: 6, background: '#eff6ff',
+                      fontWeight: 600
+                    }}
+                  >
+                    管理领取记录 {claimList.length > 0 ? `(${claimList.length})` : ''} →
+                  </Link>
+                </div>
+              </div>
+            )
+          })}
+
+          <Pagination 
+            current={listingsPage} 
+            total={myListings.length} 
+            pageSize={PAGE_SIZE} 
+            onChange={setListingsPage} 
+          />
         </div>
       )}
 
+      {/* 我的领取 Tab */}
       {tab === 'claims' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {myClaims.length === 0 && (
+          {(!myClaims || myClaims.length === 0) && (
             <p style={{ color: '#94a3b8', textAlign: 'center', marginTop: 48 }}>暂无领取记录</p>
           )}
-          {myClaims.map((e, i) => (
-            <ClaimCard
-              key={i}
-              event={e}
-              actionLoading={actionLoading}
-              onAction={handleAction}
-              publicClient={publicClient}
-              address={address}
-            />
-          ))}
+          {pagedClaims.map((item, i) => {
+            const claim = item.data
+            const linkId = claim[0]
+            const statusIdx = Number(claim[2])
+            const status = CLAIM_STATUS[statusIdx] || 'Unknown'
+            const createdAt = Number(claim[3]) * 1000
+            const notes = claim[5]
+            const contact = claim[6]
+
+            return (
+              <div key={i} style={{
+                background: '#fff', borderRadius: 10, border: '1px solid #e2e8f0', padding: 16,
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                      #{item.claimId.toString()} — {linkId}
+                    </div>
+                    <div style={{ fontSize: 13, color: '#64748b' }}>
+                      状态: <span style={{ color: STATUS_COLORS[status], fontWeight: 600 }}>{status}</span>
+                      &nbsp;| {new Date(createdAt).toLocaleDateString()}
+                    </div>
+                    {(status === 'Settled' || status === 'Cancelled') && (
+                      <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 2 }}>
+                        {status === 'Settled' ? '✅ 结算完成' : '❌ 已取消/已驳回'}
+                      </div>
+                    )}
+                    {/* 已提交的凭证信息 */}
+                    {(status === 'Confirmed' || status === 'Settled') && notes && (
+                      <div style={{ fontSize: 12, marginTop: 4, padding: '6px 8px', background: '#f1f5f9', borderRadius: 4 }}>
+                        <div style={{ color: '#475569' }}>📋 凭证: {notes}</div>
+                        {contact && <div style={{ color: '#475569' }}>📞 联系方式: {contact}</div>}
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 8, flexShrink: 0, marginLeft: 10 }}>
+                    {status === 'Pending' && (
+                      <>
+                        <ActionBtn
+                          label="确认成交"
+                          loading={actionLoading === 'confirm'}
+                          onClick={() => setConfirmModal({ claimId: item.claimId })}
+                        />
+                        <ActionBtn
+                          label="取消"
+                          variant="secondary"
+                          loading={actionLoading === 'cancel'}
+                          onClick={() => handleAction('cancel', [BigInt(item.claimId)], 'cancel')}
+                        />
+                      </>
+                    )}
+                    {status === 'Confirmed' && (
+                      <span style={{ fontSize: 12, color: '#94a3b8' }}>等待发布者审核</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+
+          <Pagination 
+            current={claimsPage} 
+            total={myClaims.length} 
+            pageSize={PAGE_SIZE} 
+            onChange={setClaimsPage} 
+          />
         </div>
       )}
+
+      {/* 确认弹窗：输入凭证信息 */}
+      {confirmModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.5)', display: 'flex',
+          justifyContent: 'center', alignItems: 'center', zIndex: 1000,
+        }} onClick={() => setConfirmModal(null)}>
+          <div style={{
+            background: '#fff', borderRadius: 12, padding: 24,
+            maxWidth: 420, width: '90%', boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
+          }} onClick={e => e.stopPropagation()}>
+            <h3 style={{ margin: '0 0 16px', fontSize: 18 }}>确认成交 — #{confirmModal.claimId.toString()}</h3>
+            <p style={{ fontSize: 13, color: '#64748b', marginBottom: 16 }}>
+              请提供凭证信息，方便发布者核实后放款
+            </p>
+
+            <div style={{ marginBottom: 14 }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4, color: '#374151' }}>
+                凭证信息 <span style={{ color: '#ef4444' }}>*</span>
+              </label>
+              <textarea
+                placeholder="订单号 / 交易哈希 / 截图链接 / 其他凭证"
+                value={confirmNotes}
+                onChange={e => setConfirmNotes(e.target.value)}
+                rows={3}
+                style={{
+                  width: '100%', padding: '10px 12px', borderRadius: 8,
+                  border: '1px solid #e2e8f0', fontSize: 14,
+                  outline: 'none', resize: 'vertical', boxSizing: 'border-box',
+                }}
+              />
+            </div>
+
+            <div style={{ marginBottom: 20 }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4, color: '#374151' }}>
+                联系方式
+              </label>
+              <input
+                type="text"
+                placeholder="TG / 邮箱 / 手机（选填）"
+                value={confirmContact}
+                onChange={e => setConfirmContact(e.target.value)}
+                style={{
+                  width: '100%', padding: '10px 12px', borderRadius: 8,
+                  border: '1px solid #e2e8f0', fontSize: 14,
+                  outline: 'none', boxSizing: 'border-box',
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button
+                onClick={() => { setConfirmModal(null); setConfirmNotes(''); setConfirmContact('') }}
+                style={{
+                  padding: '8px 18px', borderRadius: 8, border: '1px solid #e2e8f0',
+                  background: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer',
+                  color: '#475569',
+                }}
+              >
+                取消
+              </button>
+              <button
+                onClick={() => handleConfirmWithEvidence(confirmModal.claimId)}
+                disabled={!confirmNotes.trim() || actionLoading === 'confirm'}
+                style={{
+                  padding: '8px 18px', borderRadius: 8, border: 'none',
+                  background: confirmNotes.trim() ? '#3b82f6' : '#cbd5e1',
+                  color: '#fff', fontSize: 14, fontWeight: 600,
+                  cursor: confirmNotes.trim() ? 'pointer' : 'not-allowed',
+                  opacity: actionLoading === 'confirm' ? 0.6 : 1,
+                }}
+              >
+                {actionLoading === 'confirm' ? '提交中...' : '确认并提交凭证'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Pagination({ current, total, pageSize, onChange }) {
+  const totalPages = Math.ceil(total / pageSize)
+  if (totalPages <= 1) return null
+
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 12 }}>
+      <button 
+        disabled={current === 1}
+        onClick={() => onChange(current - 1)}
+        style={{
+          padding: '6px 12px', borderRadius: 6, border: '1px solid #e2e8f0',
+          background: '#fff', fontSize: 13, cursor: current === 1 ? 'not-allowed' : 'pointer',
+          opacity: current === 1 ? 0.5 : 1
+        }}
+      >
+        上一页
+      </button>
+      <span style={{ fontSize: 13, color: '#64748b' }}>
+        第 {current} / {totalPages} 页
+      </span>
+      <button 
+        disabled={current === totalPages}
+        onClick={() => onChange(current + 1)}
+        style={{
+          padding: '6px 12px', borderRadius: 6, border: '1px solid #e2e8f0',
+          background: '#fff', fontSize: 13, cursor: current === totalPages ? 'not-allowed' : 'pointer',
+          opacity: current === totalPages ? 0.5 : 1
+        }}
+      >
+        下一页
+      </button>
     </div>
   )
 }
@@ -163,137 +494,6 @@ function TabBtn({ active, onClick, children }) {
     >
       {children}
     </button>
-  )
-}
-
-function ListingCard({ event, actionLoading, onAction, publicClient }) {
-  const linkId = event.args?.linkId
-  const extraBonus = event.args?.extraBonus?.toString()
-  const maxClaims = event.args?.maxClaims?.toString()
-
-  const { data: listingData } = useQuery({
-    queryKey: ['listing', linkId],
-    queryFn: async () => {
-      return publicClient.readContract({
-        address: CONTRACT_ADDRESS,
-        abi: CONTRACT_ABI,
-        functionName: 'listings',
-        args: [linkId],
-      })
-    },
-    enabled: !!linkId && !!publicClient,
-    refetchInterval: 5000,
-  })
-
-  const completed = listingData?.completed
-  const claimedCount = listingData?.claimedCount?.toString()
-  const settledCount = listingData?.settledCount?.toString()
-
-  return (
-    <div style={{
-      background: '#fff', borderRadius: 10, border: '1px solid #e2e8f0', padding: 16,
-    }}>
-      <div style={{ fontWeight: 600, marginBottom: 4 }}>
-        {linkId}
-        {completed && <span style={{ marginLeft: 8, fontSize: 12, color: '#10b981' }}>✅ 已完成</span>}
-      </div>
-      <div style={{ fontSize: 13, color: '#64748b' }}>
-        返利: <b>{extraBonus > 0 ? '+' : ''}{extraBonus} USDC</b> | 领取: {claimedCount}/{maxClaims}
-      </div>
-    </div>
-  )
-}
-
-function ClaimCard({ event, actionLoading, onAction, publicClient, address }) {
-  const claimId = event.args?.claimId?.toString()
-  const linkId = event.args?.linkId
-
-  const { data: claimData } = useQuery({
-    queryKey: ['claim', claimId],
-    queryFn: async () => {
-      return publicClient.readContract({
-        address: CONTRACT_ADDRESS,
-        abi: CONTRACT_ABI,
-        functionName: 'claims',
-        args: [BigInt(claimId)],
-      })
-    },
-    enabled: !!claimId && !!publicClient,
-    refetchInterval: 5000,
-  })
-
-  // Fetch listing to check if user is creator (can settle)
-  const { data: listingData } = useQuery({
-    queryKey: ['listing-claim', linkId],
-    queryFn: async () => {
-      if (!linkId) return null
-      return publicClient.readContract({
-        address: CONTRACT_ADDRESS,
-        abi: CONTRACT_ABI,
-        functionName: 'listings',
-        args: [linkId],
-      })
-    },
-    enabled: !!linkId && !!publicClient,
-  })
-
-  if (!claimData) return null
-
-  const status = CLAIM_STATUS[Number(claimData[2])] || 'Unknown'
-  const createdAt = Number(claimData[3]) * 1000
-  const confirmedAt = Number(claimData[4]) * 1000
-  const isCreator = listingData?.creator?.toLowerCase() === address?.toLowerCase()
-  const THREE_DAYS = 3 * 24 * 60 * 60 * 1000
-  const canAutoSettle = status === 'Confirmed' && (Date.now() - confirmedAt) > THREE_DAYS
-
-  return (
-    <div style={{
-      background: '#fff', borderRadius: 10, border: '1px solid #e2e8f0', padding: 16,
-    }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <div style={{ fontWeight: 600, marginBottom: 4 }}>
-            #{claimId} — {linkId}
-          </div>
-          <div style={{ fontSize: 13, color: '#64748b' }}>
-            状态: <span style={{ color: STATUS_COLORS[status], fontWeight: 600 }}>{status}</span>
-            &nbsp;| {new Date(createdAt).toLocaleDateString()}
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', gap: 8 }}>
-          {status === 'Pending' && (
-            <>
-              <ActionBtn
-                label="确认成交"
-                loading={actionLoading === 'confirm'}
-                onClick={() => onAction('confirm', [BigInt(claimId)], 'confirm')}
-              />
-              <ActionBtn
-                label="取消"
-                variant="secondary"
-                loading={actionLoading === 'cancel'}
-                onClick={() => onAction('cancel', [BigInt(claimId)], 'cancel')}
-              />
-            </>
-          )}
-          {status === 'Confirmed' && isCreator && (
-            <ActionBtn
-              label="结算"
-              loading={actionLoading === 'settle'}
-              onClick={() => onAction('settle', [BigInt(claimId)], 'settle')}
-            />
-          )}
-          {status === 'Confirmed' && canAutoSettle && (
-            <ActionBtn
-              label="自动结算"
-              loading={actionLoading === 'autoSettle'}
-              onClick={() => onAction('autoSettle', [BigInt(claimId)], 'autoSettle')}
-            />
-          )}
-        </div>
-      </div>
-    </div>
   )
 }
 
