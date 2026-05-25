@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "generate:ai": "node scripts/generate-ai-pages.mjs",
-    "build": "npm run generate:ai && vite build",
+    "build": "npm run generate:ai; vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },

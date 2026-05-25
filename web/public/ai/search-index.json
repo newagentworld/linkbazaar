@@ -1,13 +1,31 @@
 {
   "_notes": "Inverted search index. Each keyword maps to linkIds that contain it. Download once, search locally.",
-  "generatedAt": "2026-05-25T12:43:47.080Z",
-  "listingCount": 12,
+  "generatedAt": "2026-05-25T15:25:57.155Z",
+  "listingCount": 61,
   "index": {
+    "50": [
+      "cdn-fastly-01"
+    ],
+    "99": [
+      "domain-namesilo-01",
+      "domain-porkbun-01",
+      "domain-spaceship-01",
+      "domain-sav-01"
+    ],
+    "100": [
+      "vps-azure-01",
+      "vps-vultr-01",
+      "vps-linode-01"
+    ],
+    "200": [
+      "vps-digitalocean-01"
+    ],
     "2680": [
       "game-server-01"
     ],
     "ai": [
-      "ai-token-01"
+      "ai-token-01",
+      "ai-perplexity-01"
     ],
     "token": [
       "ai-token-01"
@@ -16,10 +34,12 @@
       "ai-token-01"
     ],
     "chatgpt": [
-      "ai-token-01"
+      "ai-token-01",
+      "ai-chatgpt-01"
     ],
     "plus": [
-      "ai-token-01"
+      "ai-token-01",
+      "ai-chatgpt-01"
     ],
     "首月优惠": [
       "ai-token-01"
@@ -50,7 +70,56 @@
       "cloud-db-01",
       "ddos-protect-01",
       "api-proxy-01",
-      "game-server-01"
+      "game-server-01",
+      "ai-chatgpt-01",
+      "ai-claude-01",
+      "ai-gemini-01",
+      "ai-copilot-01",
+      "ai-midjourney-01",
+      "ai-stable-01",
+      "ai-perplexity-01",
+      "ai-deepseek-01",
+      "vps-aws-01",
+      "vps-azure-01",
+      "vps-gcp-01",
+      "vps-oracle-01",
+      "vps-vultr-01",
+      "vps-linode-01",
+      "vps-digitalocean-01",
+      "vps-hetzner-01",
+      "vps-racknerd-01",
+      "vps-buyvm-01",
+      "vps-contabo-01",
+      "vps-hostinger-01",
+      "domain-namesilo-01",
+      "domain-cloudflare-01",
+      "domain-porkbun-01",
+      "domain-spaceship-01",
+      "domain-dynadot-01",
+      "domain-sav-01",
+      "cdn-cloudflare-01",
+      "cdn-fastly-01",
+      "cdn-bunny-01",
+      "cdn-quic-01",
+      "ssl-letsencrypt-01",
+      "ssl-zero-01",
+      "ssl-certbot-01",
+      "dev-vercel-01",
+      "dev-netlify-01",
+      "dev-github-pages-01",
+      "dev-cf-pages-01",
+      "dev-render-01",
+      "dev-flyio-01",
+      "dev-supabase-01",
+      "dev-mongodb-01",
+      "proxy-proxyman-01",
+      "proxy-brightdata-01",
+      "proxy-oxylabs-01",
+      "vpn-wireguard-01",
+      "email-temp-01",
+      "email-forward-01",
+      "email-proton-01",
+      "email-tutanota-01"
     ],
     "open": [
       "ai-token-01",
@@ -64,7 +133,56 @@
       "cloud-db-01",
       "ddos-protect-01",
       "api-proxy-01",
-      "game-server-01"
+      "game-server-01",
+      "ai-chatgpt-01",
+      "ai-claude-01",
+      "ai-gemini-01",
+      "ai-copilot-01",
+      "ai-midjourney-01",
+      "ai-stable-01",
+      "ai-perplexity-01",
+      "ai-deepseek-01",
+      "vps-aws-01",
+      "vps-azure-01",
+      "vps-gcp-01",
+      "vps-oracle-01",
+      "vps-vultr-01",
+      "vps-linode-01",
+      "vps-digitalocean-01",
+      "vps-hetzner-01",
+      "vps-racknerd-01",
+      "vps-buyvm-01",
+      "vps-contabo-01",
+      "vps-hostinger-01",
+      "domain-namesilo-01",
+      "domain-cloudflare-01",
+      "domain-porkbun-01",
+      "domain-spaceship-01",
+      "domain-dynadot-01",
+      "domain-sav-01",
+      "cdn-cloudflare-01",
+      "cdn-fastly-01",
+      "cdn-bunny-01",
+      "cdn-quic-01",
+      "ssl-letsencrypt-01",
+      "ssl-zero-01",
+      "ssl-certbot-01",
+      "dev-vercel-01",
+      "dev-netlify-01",
+      "dev-github-pages-01",
+      "dev-cf-pages-01",
+      "dev-render-01",
+      "dev-flyio-01",
+      "dev-supabase-01",
+      "dev-mongodb-01",
+      "proxy-proxyman-01",
+      "proxy-brightdata-01",
+      "proxy-oxylabs-01",
+      "vpn-wireguard-01",
+      "email-temp-01",
+      "email-forward-01",
+      "email-proton-01",
+      "email-tutanota-01"
     ],
     "gpu云服务器首月特惠": [
       "cloud-gpu-01"
@@ -94,7 +212,9 @@
       "vps-japan-01"
     ],
     "不限流量": [
-      "vps-japan-01"
+      "vps-japan-01",
+      "vps-buyvm-01",
+      "dev-cf-pages-01"
     ],
     "年付仅需99元": [
       "vps-japan-01"
@@ -172,7 +292,8 @@
       "ssl-cert-01"
     ],
     "支持通配符": [
-      "ssl-cert-01"
+      "ssl-cert-01",
+      "ssl-zero-01"
     ],
     "即时签发": [
       "ssl-cert-01"
@@ -187,13 +308,16 @@
       "ai-image-01"
     ],
     "stable": [
-      "ai-image-01"
+      "ai-image-01",
+      "ai-stable-01"
     ],
     "diffusion": [
-      "ai-image-01"
+      "ai-image-01",
+      "ai-stable-01"
     ],
     "midjourney": [
-      "ai-image-01"
+      "ai-image-01",
+      "ai-midjourney-01"
     ],
     "代理服务": [
       "ai-image-01"
@@ -214,7 +338,8 @@
       "cloud-db-01"
     ],
     "postgresql": [
-      "cloud-db-01"
+      "cloud-db-01",
+      "dev-supabase-01"
     ],
     "2核4g": [
       "cloud-db-01"
@@ -229,7 +354,8 @@
       "ddos-protect-01"
     ],
     "免费试用": [
-      "ddos-protect-01"
+      "ddos-protect-01",
+      "proxy-oxylabs-01"
     ],
     "100g防护": [
       "ddos-protect-01"
@@ -256,7 +382,8 @@
       "api-proxy-01"
     ],
     "代理": [
-      "api-proxy-01"
+      "api-proxy-01",
+      "proxy-proxyman-01"
     ],
     "月付套餐": [
       "api-proxy-01"
@@ -287,6 +414,725 @@
     ],
     "game-server-01": [
       "game-server-01"
+    ],
+    "拼车": [
+      "ai-chatgpt-01",
+      "ai-claude-01"
+    ],
+    "openai": [
+      "ai-chatgpt-01"
+    ],
+    "共享账号": [
+      "ai-chatgpt-01"
+    ],
+    "月付30元": [
+      "ai-chatgpt-01"
+    ],
+    "ai-chatgpt-01": [
+      "ai-chatgpt-01"
+    ],
+    "claude": [
+      "ai-claude-01"
+    ],
+    "pro": [
+      "ai-claude-01",
+      "ai-gemini-01",
+      "ai-perplexity-01"
+    ],
+    "anthropic": [
+      "ai-claude-01"
+    ],
+    "低价长期": [
+      "ai-claude-01"
+    ],
+    "ai-claude-01": [
+      "ai-claude-01"
+    ],
+    "google": [
+      "ai-gemini-01",
+      "vps-gcp-01"
+    ],
+    "gemini": [
+      "ai-gemini-01"
+    ],
+    "白嫖": [
+      "ai-gemini-01",
+      "ai-deepseek-01"
+    ],
+    "免费使用攻略": [
+      "ai-gemini-01"
+    ],
+    "ai-gemini-01": [
+      "ai-gemini-01"
+    ],
+    "github": [
+      "ai-copilot-01",
+      "dev-github-pages-01"
+    ],
+    "copilot": [
+      "ai-copilot-01"
+    ],
+    "学生包": [
+      "ai-copilot-01"
+    ],
+    "学生认证免费申请": [
+      "ai-copilot-01"
+    ],
+    "ai-copilot-01": [
+      "ai-copilot-01"
+    ],
+    "代充": [
+      "ai-midjourney-01"
+    ],
+    "低于官网价": [
+      "ai-midjourney-01"
+    ],
+    "ai-midjourney-01": [
+      "ai-midjourney-01"
+    ],
+    "本地部署": [
+      "ai-stable-01"
+    ],
+    "免费本地部署教程": [
+      "ai-stable-01"
+    ],
+    "无需显卡": [
+      "ai-stable-01"
+    ],
+    "ai-stable-01": [
+      "ai-stable-01"
+    ],
+    "perplexity": [
+      "ai-perplexity-01"
+    ],
+    "试用": [
+      "ai-perplexity-01",
+      "proxy-brightdata-01"
+    ],
+    "30天免费试用": [
+      "ai-perplexity-01"
+    ],
+    "ai-perplexity-01": [
+      "ai-perplexity-01"
+    ],
+    "deepseek": [
+      "ai-deepseek-01"
+    ],
+    "api": [
+      "ai-deepseek-01"
+    ],
+    "大模型": [
+      "ai-deepseek-01"
+    ],
+    "免费额度": [
+      "ai-deepseek-01",
+      "vps-azure-01",
+      "vps-linode-01",
+      "cdn-fastly-01",
+      "dev-supabase-01"
+    ],
+    "ai-deepseek-01": [
+      "ai-deepseek-01"
+    ],
+    "aws": [
+      "vps-aws-01"
+    ],
+    "免费套餐": [
+      "vps-aws-01",
+      "cdn-cloudflare-01"
+    ],
+    "12个月免费": [
+      "vps-aws-01"
+    ],
+    "含ec2": [
+      "vps-aws-01"
+    ],
+    "750小时": [
+      "vps-aws-01"
+    ],
+    "vps-aws-01": [
+      "vps-aws-01"
+    ],
+    "azure": [
+      "vps-azure-01"
+    ],
+    "学生免费": [
+      "vps-azure-01"
+    ],
+    "学生认证": [
+      "vps-azure-01"
+    ],
+    "vps-azure-01": [
+      "vps-azure-01"
+    ],
+    "cloud": [
+      "vps-gcp-01",
+      "vps-oracle-01",
+      "cdn-quic-01"
+    ],
+    "免费层": [
+      "vps-gcp-01"
+    ],
+    "gcp": [
+      "vps-gcp-01"
+    ],
+    "always": [
+      "vps-gcp-01"
+    ],
+    "free": [
+      "vps-gcp-01"
+    ],
+    "免费vps": [
+      "vps-gcp-01"
+    ],
+    "vps-gcp-01": [
+      "vps-gcp-01"
+    ],
+    "oracle": [
+      "vps-oracle-01"
+    ],
+    "永久免费": [
+      "vps-oracle-01"
+    ],
+    "免费amd": [
+      "vps-oracle-01"
+    ],
+    "arm": [
+      "vps-oracle-01"
+    ],
+    "各两台": [
+      "vps-oracle-01"
+    ],
+    "vps-oracle-01": [
+      "vps-oracle-01"
+    ],
+    "vultr": [
+      "vps-vultr-01"
+    ],
+    "新用户赠金": [
+      "vps-vultr-01"
+    ],
+    "注册送": [
+      "vps-vultr-01"
+    ],
+    "体验金": [
+      "vps-vultr-01"
+    ],
+    "vps-vultr-01": [
+      "vps-vultr-01"
+    ],
+    "linode": [
+      "vps-linode-01"
+    ],
+    "新用户试用": [
+      "vps-linode-01"
+    ],
+    "akamai": [
+      "vps-linode-01"
+    ],
+    "vps-linode-01": [
+      "vps-linode-01"
+    ],
+    "digitalocean": [
+      "vps-digitalocean-01"
+    ],
+    "赠金": [
+      "vps-digitalocean-01"
+    ],
+    "do": [
+      "vps-digitalocean-01"
+    ],
+    "新用户": [
+      "vps-digitalocean-01"
+    ],
+    "体验90天": [
+      "vps-digitalocean-01"
+    ],
+    "vps-digitalocean-01": [
+      "vps-digitalocean-01"
+    ],
+    "hetzner": [
+      "vps-hetzner-01"
+    ],
+    "云服务": [
+      "vps-hetzner-01"
+    ],
+    "德国hetzner": [
+      "vps-hetzner-01"
+    ],
+    "高性价比vps": [
+      "vps-hetzner-01"
+    ],
+    "vps-hetzner-01": [
+      "vps-hetzner-01"
+    ],
+    "racknerd": [
+      "vps-racknerd-01"
+    ],
+    "特价vps": [
+      "vps-racknerd-01"
+    ],
+    "年付": [
+      "vps-racknerd-01"
+    ],
+    "10起": [
+      "vps-racknerd-01"
+    ],
+    "稳定便宜": [
+      "vps-racknerd-01"
+    ],
+    "vps-racknerd-01": [
+      "vps-racknerd-01"
+    ],
+    "buyvm": [
+      "vps-buyvm-01"
+    ],
+    "卢森堡vps": [
+      "vps-buyvm-01"
+    ],
+    "卢森堡机房": [
+      "vps-buyvm-01"
+    ],
+    "vps-buyvm-01": [
+      "vps-buyvm-01"
+    ],
+    "contabo": [
+      "vps-contabo-01"
+    ],
+    "大硬盘vps": [
+      "vps-contabo-01"
+    ],
+    "超低价": [
+      "vps-contabo-01"
+    ],
+    "vps": [
+      "vps-contabo-01"
+    ],
+    "大存储方案": [
+      "vps-contabo-01"
+    ],
+    "vps-contabo-01": [
+      "vps-contabo-01"
+    ],
+    "hostinger": [
+      "vps-hostinger-01"
+    ],
+    "虚拟主机": [
+      "vps-hostinger-01"
+    ],
+    "建站": [
+      "vps-hostinger-01"
+    ],
+    "月付": [
+      "vps-hostinger-01"
+    ],
+    "2起": [
+      "vps-hostinger-01"
+    ],
+    "vps-hostinger-01": [
+      "vps-hostinger-01"
+    ],
+    "namesilo": [
+      "domain-namesilo-01"
+    ],
+    "域名转入": [
+      "domain-namesilo-01"
+    ],
+    "com": [
+      "domain-namesilo-01",
+      "domain-porkbun-01",
+      "domain-spaceship-01",
+      "domain-sav-01"
+    ],
+    "domain-namesilo-01": [
+      "domain-namesilo-01"
+    ],
+    "cloudflare": [
+      "domain-cloudflare-01",
+      "cdn-cloudflare-01",
+      "dev-cf-pages-01",
+      "email-forward-01"
+    ],
+    "域名注册": [
+      "domain-cloudflare-01"
+    ],
+    "成本价域名": [
+      "domain-cloudflare-01"
+    ],
+    "不加价": [
+      "domain-cloudflare-01"
+    ],
+    "domain-cloudflare-01": [
+      "domain-cloudflare-01"
+    ],
+    "porkbun": [
+      "domain-porkbun-01"
+    ],
+    "特价域名": [
+      "domain-porkbun-01"
+    ],
+    "常年低价": [
+      "domain-porkbun-01"
+    ],
+    "domain-porkbun-01": [
+      "domain-porkbun-01"
+    ],
+    "spaceship": [
+      "domain-spaceship-01"
+    ],
+    "域名": [
+      "domain-spaceship-01"
+    ],
+    "新注册": [
+      "domain-spaceship-01"
+    ],
+    "domain-spaceship-01": [
+      "domain-spaceship-01"
+    ],
+    "dynadot": [
+      "domain-dynadot-01"
+    ],
+    "域名拍卖": [
+      "domain-dynadot-01"
+    ],
+    "过期域名抢注平台": [
+      "domain-dynadot-01"
+    ],
+    "domain-dynadot-01": [
+      "domain-dynadot-01"
+    ],
+    "sav": [
+      "domain-sav-01"
+    ],
+    "首年优惠": [
+      "domain-sav-01"
+    ],
+    "com首年": [
+      "domain-sav-01"
+    ],
+    "限时": [
+      "domain-sav-01"
+    ],
+    "domain-sav-01": [
+      "domain-sav-01"
+    ],
+    "免费cdn": [
+      "cdn-cloudflare-01",
+      "cdn-quic-01"
+    ],
+    "全球cdn": [
+      "cdn-cloudflare-01"
+    ],
+    "ddos防护": [
+      "cdn-cloudflare-01"
+    ],
+    "cdn-cloudflare-01": [
+      "cdn-cloudflare-01"
+    ],
+    "fastly": [
+      "cdn-fastly-01"
+    ],
+    "cdn": [
+      "cdn-fastly-01"
+    ],
+    "每月": [
+      "cdn-fastly-01"
+    ],
+    "免费流量": [
+      "cdn-fastly-01"
+    ],
+    "cdn-fastly-01": [
+      "cdn-fastly-01"
+    ],
+    "bunnycdn": [
+      "cdn-bunny-01"
+    ],
+    "全球加速": [
+      "cdn-bunny-01"
+    ],
+    "按量计费": [
+      "cdn-bunny-01"
+    ],
+    "低至": [
+      "cdn-bunny-01"
+    ],
+    "01": [
+      "cdn-bunny-01"
+    ],
+    "gb": [
+      "cdn-bunny-01"
+    ],
+    "cdn-bunny-01": [
+      "cdn-bunny-01"
+    ],
+    "quic": [
+      "cdn-quic-01"
+    ],
+    "加速": [
+      "cdn-quic-01"
+    ],
+    "wordpress": [
+      "cdn-quic-01"
+    ],
+    "cdn-quic-01": [
+      "cdn-quic-01"
+    ],
+    "let": [
+      "ssl-letsencrypt-01"
+    ],
+    "encrypt": [
+      "ssl-letsencrypt-01"
+    ],
+    "免费ssl": [
+      "ssl-letsencrypt-01"
+    ],
+    "90天免费ssl证书": [
+      "ssl-letsencrypt-01"
+    ],
+    "自动续签": [
+      "ssl-letsencrypt-01",
+      "ssl-certbot-01"
+    ],
+    "ssl-letsencrypt-01": [
+      "ssl-letsencrypt-01"
+    ],
+    "zerossl": [
+      "ssl-zero-01"
+    ],
+    "免费证书": [
+      "ssl-zero-01"
+    ],
+    "90天免费": [
+      "ssl-zero-01"
+    ],
+    "ssl-zero-01": [
+      "ssl-zero-01"
+    ],
+    "certbot": [
+      "ssl-certbot-01"
+    ],
+    "一键配置": [
+      "ssl-certbot-01"
+    ],
+    "ssl": [
+      "ssl-certbot-01"
+    ],
+    "ssl-certbot-01": [
+      "ssl-certbot-01"
+    ],
+    "vercel": [
+      "dev-vercel-01"
+    ],
+    "免费托管": [
+      "dev-vercel-01",
+      "dev-netlify-01"
+    ],
+    "前端项目免费部署": [
+      "dev-vercel-01"
+    ],
+    "100gb流量": [
+      "dev-vercel-01"
+    ],
+    "dev-vercel-01": [
+      "dev-vercel-01"
+    ],
+    "netlify": [
+      "dev-netlify-01"
+    ],
+    "静态网站免费托管": [
+      "dev-netlify-01"
+    ],
+    "支持云函数": [
+      "dev-netlify-01"
+    ],
+    "dev-netlify-01": [
+      "dev-netlify-01"
+    ],
+    "pages": [
+      "dev-github-pages-01",
+      "dev-cf-pages-01"
+    ],
+    "部署": [
+      "dev-github-pages-01"
+    ],
+    "免费静态网站": [
+      "dev-github-pages-01"
+    ],
+    "自定义域名": [
+      "dev-github-pages-01"
+    ],
+    "dev-github-pages-01": [
+      "dev-github-pages-01"
+    ],
+    "免费部署": [
+      "dev-cf-pages-01"
+    ],
+    "dev-cf-pages-01": [
+      "dev-cf-pages-01"
+    ],
+    "render": [
+      "dev-render-01"
+    ],
+    "免费后端": [
+      "dev-render-01"
+    ],
+    "免费托管后端服务": [
+      "dev-render-01"
+    ],
+    "限500gb": [
+      "dev-render-01"
+    ],
+    "dev-render-01": [
+      "dev-render-01"
+    ],
+    "fly": [
+      "dev-flyio-01"
+    ],
+    "io": [
+      "dev-flyio-01"
+    ],
+    "免费容器": [
+      "dev-flyio-01"
+    ],
+    "3台免费vm": [
+      "dev-flyio-01"
+    ],
+    "每月5gb流量": [
+      "dev-flyio-01"
+    ],
+    "dev-flyio-01": [
+      "dev-flyio-01"
+    ],
+    "supabase": [
+      "dev-supabase-01"
+    ],
+    "免费数据库": [
+      "dev-supabase-01"
+    ],
+    "500mb": [
+      "dev-supabase-01"
+    ],
+    "dev-supabase-01": [
+      "dev-supabase-01"
+    ],
+    "mongodb": [
+      "dev-mongodb-01"
+    ],
+    "atlas": [
+      "dev-mongodb-01"
+    ],
+    "免费": [
+      "dev-mongodb-01",
+      "vpn-wireguard-01"
+    ],
+    "512mb": [
+      "dev-mongodb-01"
+    ],
+    "免费云数据库": [
+      "dev-mongodb-01"
+    ],
+    "dev-mongodb-01": [
+      "dev-mongodb-01"
+    ],
+    "proxyman": [
+      "proxy-proxyman-01"
+    ],
+    "http代理": [
+      "proxy-proxyman-01"
+    ],
+    "免费试用100mb": [
+      "proxy-proxyman-01"
+    ],
+    "proxy-proxyman-01": [
+      "proxy-proxyman-01"
+    ],
+    "brightdata": [
+      "proxy-brightdata-01"
+    ],
+    "住宅代理": [
+      "proxy-brightdata-01"
+    ],
+    "7天试用": [
+      "proxy-brightdata-01"
+    ],
+    "proxy-brightdata-01": [
+      "proxy-brightdata-01"
+    ],
+    "oxylabs": [
+      "proxy-oxylabs-01"
+    ],
+    "数据中心代理": [
+      "proxy-oxylabs-01"
+    ],
+    "免费1gb": [
+      "proxy-oxylabs-01",
+      "email-tutanota-01"
+    ],
+    "proxy-oxylabs-01": [
+      "proxy-oxylabs-01"
+    ],
+    "wireguard": [
+      "vpn-wireguard-01"
+    ],
+    "自建vpn": [
+      "vpn-wireguard-01"
+    ],
+    "一键部署脚本": [
+      "vpn-wireguard-01"
+    ],
+    "vpn-wireguard-01": [
+      "vpn-wireguard-01"
+    ],
+    "临时邮箱服务": [
+      "email-temp-01"
+    ],
+    "10分钟临时邮箱": [
+      "email-temp-01"
+    ],
+    "匿名收发邮件": [
+      "email-temp-01"
+    ],
+    "email-temp-01": [
+      "email-temp-01"
+    ],
+    "邮件转发": [
+      "email-forward-01"
+    ],
+    "自定义域名邮箱": [
+      "email-forward-01"
+    ],
+    "免费转发": [
+      "email-forward-01"
+    ],
+    "email-forward-01": [
+      "email-forward-01"
+    ],
+    "protonmail": [
+      "email-proton-01"
+    ],
+    "免费邮箱": [
+      "email-proton-01"
+    ],
+    "免费5gb": [
+      "email-proton-01"
+    ],
+    "加密邮箱": [
+      "email-proton-01"
+    ],
+    "email-proton-01": [
+      "email-proton-01"
+    ],
+    "tutanota": [
+      "email-tutanota-01"
+    ],
+    "安全邮箱": [
+      "email-tutanota-01"
+    ],
+    "德国加密邮箱": [
+      "email-tutanota-01"
+    ],
+    "email-tutanota-01": [
+      "email-tutanota-01"
     ]
   }
 }
