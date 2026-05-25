@@ -145,7 +145,7 @@ export default function Home() {
       // 同级别按返利降序
       return a.data[4] > b.data[4] ? -1 : a.data[4] < b.data[4] ? 1 : 0
     })
-  }, [listings])
+  }, [activeListings])
 
   const { writeContractAsync: writeClaim } = useWriteContract()
 
