@@ -116,12 +116,21 @@ export default function Home() {
   }, [claimedLinks, userClaims])
 
   const publisherRep = useMemo(() => calcPublisherReputation(listingsData), [listingsData])
-  const listings = (listingsData || []).filter(item => item.data)
+
+  // 只显示 Open 的 listing（已领完/已完成的不展示）
+  const activeListings = useMemo(() =>
+    (listingsData || []).filter(item => {
+      if (!item.data) return false
+      const d = item.data
+      return !d[9] && d[6] < d[5]  // not completed, not full
+    }),
+    [listingsData]
+  )
 
   // 排序：推荐 → 置顶 → 返利高→低
   const sortedListings = useMemo(() => {
     const now = BigInt(Math.floor(Date.now() / 1000))
-    return [...listings].sort((a, b) => {
+    return [...activeListings].sort((a, b) => {
       const aFeatured = a.data[11]
       const bFeatured = b.data[11]
       const aBoost = a.data[10] ? (BigInt(a.data[10]) > now) : false
@@ -323,7 +332,7 @@ export default function Home() {
           })}
       </div>
 
-      {!isLoading && listings.length === 0 && (
+      {!isLoading && activeListings.length === 0 && (
         <p style={{ color: '#94a3b8', textAlign: 'center', marginTop: 48 }}>
           {t('explore.empty')}
         </p>
