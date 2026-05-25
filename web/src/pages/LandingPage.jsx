@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { useAccount } from 'wagmi'
+import { useTranslation, Trans } from 'react-i18next'
 
 export default function LandingPage() {
   const { isConnected } = useAccount()
+  const { t } = useTranslation()
 
   return (
     <div>
@@ -35,14 +37,13 @@ export default function LandingPage() {
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
           }}>
-            LinkBazaar
+            {t('landing.hero_title')}
           </h1>
           <p style={{
             fontSize: 18, color: '#94a3b8', maxWidth: 540,
             margin: '0 auto 32px', lineHeight: 1.6,
           }}>
-            去中心化推广链接集市 —— 发布推广链接，别人领取后获得返利。
-            零中介、链上结算、信誉透明。
+            {t('landing.hero_subtitle')}
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link
@@ -55,7 +56,7 @@ export default function LandingPage() {
                 boxShadow: '0 4px 20px rgba(59,130,246,0.3)',
               }}
             >
-              浏览市场 →
+              {t('landing.cta_explore')}
             </Link>
             {isConnected ? (
               <Link
@@ -66,14 +67,14 @@ export default function LandingPage() {
                   textDecoration: 'none', cursor: 'pointer',
                 }}
               >
-                发布推广链接
+                {t('landing.cta_create')}
               </Link>
             ) : (
               <span style={{
                 padding: '12px 32px', borderRadius: 10, border: '1px solid rgba(148,163,184,0.3)',
                 background: 'transparent', color: '#94a3b8', fontWeight: 600, fontSize: 16,
               }}>
-                连接钱包开始
+                {t('landing.cta_create')}
               </span>
             )}
           </div>
@@ -83,35 +84,39 @@ export default function LandingPage() {
       {/* ── 产品简介 ── */}
       <section style={{ marginBottom: 48 }}>
         <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 16, color: '#53d8fb' }}>
-          什么是 LinkBazaar？
+          {t('landing.feature_c2c')}
         </h2>
         <p style={{ color: '#94a3b8', lineHeight: 1.7, fontSize: 15, maxWidth: 640 }}>
-          LinkBazaar 是一个<strong style={{ color: '#eee' }}>C2C 推广链接集市</strong>。
-          你有某个产品的优惠链接、邀请码、推广链接？发布到这里，设置返利金额。
-          其他人通过你的链接注册/购买后，你赚推广佣金，他们拿返利。
+          <Trans i18nKey="landing.feature_c2c_desc">
+            LinkBazaar 是一个<strong style={{ color: '#eee' }}>C2C 推广链接集市</strong>。
+            你有某个产品的优惠链接、邀请码、推广链接？发布到这里，设置返利金额。
+            其他人通过你的链接注册/购买后，你赚推广佣金，他们拿返利。
+          </Trans>
         </p>
         <p style={{ color: '#94a3b8', lineHeight: 1.7, fontSize: 15, marginTop: 12, maxWidth: 640 }}>
-          不同于传统返利平台抽走大部分佣金，LinkBazaar 只有<strong style={{ color: '#eee' }}>5% 平台费</strong>，
-          剩下的全部在发布者和领取者之间分配。所有资金在链上托管，没人能卷款跑路。
+          <Trans i18nKey="landing.feature_fee">
+            不同于传统返利平台抽走大部分佣金，LinkBazaar 只有<strong style={{ color: '#eee' }}>5% 平台费</strong>，
+            剩下的全部在发布者和领取者之间分配。所有资金在链上托管，没人能卷款跑路。
+          </Trans>
         </p>
       </section>
 
       {/* ── 适用场景 ── */}
       <section style={{ marginBottom: 48 }}>
         <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 20, color: '#53d8fb' }}>
-          你可以在上面发布什么？
+          {t('landing.scenario_title')}
         </h2>
         <div style={{
           display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
           gap: 16,
         }}>
           {[
-            { emoji: '🤖', title: 'AI 服务邀请', desc: 'OpenAI $10 赠金、Claude Pro 邀请、Midjourney 推广链接等' },
-            { emoji: '☁️', title: '云厂商优惠', desc: 'VPS 年付折扣码、云服务试用链接、CDN 优惠券' },
-            { emoji: '🔗', title: '交易所/钱包', desc: '交易手续费返佣、Web3 钱包邀请链接、Gas 费优惠码' },
-            { emoji: '📦', title: 'SaaS 工具', desc: '笔记工具、设计软件、域名注册商的推广/折扣链接' },
-            { emoji: '🎮', title: '游戏/娱乐', desc: '游戏内购折扣码、直播平台订阅返利、会员卡优惠' },
-            { emoji: '💳', title: '其他任何优惠', desc: '电商优惠券、订阅服务折扣、只要是推广链接都可以上' },
+            { emoji: '🤖', title: t('landing.scenario_1_title'), desc: t('landing.scenario_1_desc') },
+            { emoji: '☁️', title: t('landing.scenario_2_title'), desc: t('landing.scenario_2_desc') },
+            { emoji: '🔗', title: t('landing.scenario_3_title'), desc: t('landing.scenario_3_desc') },
+            { emoji: '📦', title: t('landing.scenario_4_title'), desc: t('landing.scenario_4_desc') },
+            { emoji: '🎮', title: t('landing.scenario_5_title'), desc: t('landing.scenario_5_desc') },
+            { emoji: '💳', title: t('landing.scenario_6_title'), desc: t('landing.scenario_6_desc') },
           ].map((item, i) => (
             <div key={i} style={{
               background: '#111128', borderRadius: 12, padding: 20,
@@ -136,16 +141,16 @@ export default function LandingPage() {
       {/* ── 怎么玩 ── */}
       <section style={{ marginBottom: 48 }}>
         <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 20, color: '#53d8fb' }}>
-          三步搞定
+          {t('landing.how_title')}
         </h2>
         <div style={{
           display: 'flex', gap: 24, flexWrap: 'wrap',
           justifyContent: 'center',
         }}>
           {[
-            { step: '01', title: '连接钱包', desc: '支持任何 Base 链上钱包（MetaMask, Phantom, OKX 等）' },
-            { step: '02', title: '发布或领取', desc: '发布者设置链接和返利 → 领取者申领 → 发布者审核结算' },
-            { step: '03', title: '返利到账', desc: '审核通过后 USDC 自动到账，零人工干预，链上可查' },
+            { step: '01', title: t('landing.how_step1'), desc: t('landing.how_step1_desc') },
+            { step: '02', title: t('landing.how_step2'), desc: t('landing.how_step2_desc') },
+            { step: '03', title: t('landing.how_step3'), desc: t('landing.how_step3_desc') },
           ].map((item, i) => (
             <div key={i} style={{
               flex: '1 0 220px', maxWidth: 300,
@@ -178,14 +183,14 @@ export default function LandingPage() {
         border: '1px solid rgba(83,216,251,0.08)',
       }}>
         <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 20, color: '#53d8fb' }}>
-          为什么是链上？
+          {t('landing.feature_title')}
         </h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {[
-            { emoji: '🔒', title: '资金托管', desc: '发布者锁定返利资金到合约，领取人不用担心拿到链接后不给钱' },
-            { emoji: '📊', title: '信誉透明', desc: '每个链接和发布者的放款记录链上可查，好信誉就是好生意' },
-            { emoji: '💸', title: '低费率', desc: '仅 5% 平台费。传统联盟营销平台抽 20-40%，这里只要零头' },
-            { emoji: '🌐', title: '零服务器', desc: '合约部署在 Base L2，前端静态部署，服务端零运维成本' },
+            { emoji: '🔒', title: t('landing.feature_chain_1_title'), desc: t('landing.feature_chain_1_desc') },
+            { emoji: '📊', title: t('landing.feature_chain_2_title'), desc: t('landing.feature_chain_2_desc') },
+            { emoji: '💸', title: t('landing.feature_chain_3_title'), desc: t('landing.feature_chain_3_desc') },
+            { emoji: '🌐', title: t('landing.feature_chain_4_title'), desc: t('landing.feature_chain_4_desc') },
           ].map((item, i) => (
             <div key={i} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
               <span style={{ fontSize: 24, flexShrink: 0 }}>{item.emoji}</span>
@@ -205,7 +210,7 @@ export default function LandingPage() {
       {/* ── 行动号召 ── */}
       <section style={{ textAlign: 'center', padding: '24px 0 48px' }}>
         <p style={{ color: '#94a3b8', marginBottom: 20, fontSize: 15 }}>
-          有推广链接要发？或者想捡个优惠？
+          {t('landing.footer')}
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link
@@ -218,7 +223,7 @@ export default function LandingPage() {
               boxShadow: '0 4px 20px rgba(59,130,246,0.3)',
             }}
           >
-            逛逛市场 →
+            {t('landing.cta_explore')}
           </Link>
           {isConnected && (
             <Link
@@ -229,7 +234,7 @@ export default function LandingPage() {
                 textDecoration: 'none',
               }}
             >
-              发布链接
+              {t('landing.cta_create')}
             </Link>
           )}
         </div>

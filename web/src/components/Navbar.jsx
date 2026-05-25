@@ -1,15 +1,20 @@
 import { Link, useLocation } from 'react-router-dom'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { useTranslation } from 'react-i18next'
 
-const navLinks = [
-  { path: '/', label: '首页' },
-  { path: '/explore', label: '探索' },
-  { path: '/create', label: '发布' },
-  { path: '/dashboard', label: '我的' },
+const LANGUAGES = [
+  { code: 'zh', label: '中文' },
+  { code: 'en', label: 'English' },
+  { code: 'fr', label: 'Français' },
+  { code: 'es', label: 'Español' },
+  { code: 'ru', label: 'Русский' },
+  { code: 'ar', label: 'العربية' },
 ]
 
 export default function Navbar() {
   const location = useLocation()
+  const { t, i18n } = useTranslation()
+  const currentLang = i18n.language?.slice(0, 2) || 'zh'
 
   return (
     <nav style={{
@@ -19,6 +24,7 @@ export default function Navbar() {
       position: 'sticky',
       top: 0,
       zIndex: 50,
+      direction: currentLang === 'ar' ? 'rtl' : 'ltr',
     }}>
       <div style={{
         maxWidth: 1024,
@@ -38,24 +44,87 @@ export default function Navbar() {
         </Link>
 
         <div style={{ display: 'flex', gap: 4, flex: 1 }}>
-          {navLinks.map(link => (
-            <Link
-              key={link.path}
-              to={link.path}
-              style={{
-                padding: '6px 14px',
-                borderRadius: 6,
-                fontSize: 14,
-                fontWeight: location.pathname === link.path ? 600 : 400,
-                color: location.pathname === link.path ? '#53d8fb' : '#94a3b8',
-                background: location.pathname === link.path ? 'rgba(83,216,251,0.1)' : 'transparent',
-                textDecoration: 'none',
-                transition: 'all 0.15s',
-              }}
-            >
-              {link.label}
-            </Link>
-          ))}
+          <Link
+            to="/"
+            style={{
+              padding: '6px 14px',
+              borderRadius: 6,
+              fontSize: 14,
+              fontWeight: location.pathname === '/' ? 600 : 400,
+              color: location.pathname === '/' ? '#53d8fb' : '#94a3b8',
+              background: location.pathname === '/' ? 'rgba(83,216,251,0.1)' : 'transparent',
+              textDecoration: 'none',
+            }}
+          >
+            {t('nav.home')}
+          </Link>
+          <Link
+            to="/explore"
+            style={{
+              padding: '6px 14px',
+              borderRadius: 6,
+              fontSize: 14,
+              fontWeight: location.pathname === '/explore' ? 600 : 400,
+              color: location.pathname === '/explore' ? '#53d8fb' : '#94a3b8',
+              background: location.pathname === '/explore' ? 'rgba(83,216,251,0.1)' : 'transparent',
+              textDecoration: 'none',
+            }}
+          >
+            {t('nav.market')}
+          </Link>
+          <Link
+            to="/create"
+            style={{
+              padding: '6px 14px',
+              borderRadius: 6,
+              fontSize: 14,
+              fontWeight: location.pathname === '/create' ? 600 : 400,
+              color: location.pathname === '/create' ? '#53d8fb' : '#94a3b8',
+              background: location.pathname === '/create' ? 'rgba(83,216,251,0.1)' : 'transparent',
+              textDecoration: 'none',
+            }}
+          >
+            {t('nav.create')}
+          </Link>
+          <Link
+            to="/dashboard"
+            style={{
+              padding: '6px 14px',
+              borderRadius: 6,
+              fontSize: 14,
+              fontWeight: location.pathname === '/dashboard' ? 600 : 400,
+              color: location.pathname === '/dashboard' ? '#53d8fb' : '#94a3b8',
+              background: location.pathname === '/dashboard' ? 'rgba(83,216,251,0.1)' : 'transparent',
+              textDecoration: 'none',
+            }}
+          >
+            {t('nav.dashboard')}
+          </Link>
+        </div>
+
+        {/* 语言切换器 */}
+        <div style={{ position: 'relative', marginRight: 12 }}>
+          <select
+            value={currentLang}
+            onChange={e => i18n.changeLanguage(e.target.value)}
+            style={{
+              padding: '6px 10px',
+              borderRadius: 6,
+              border: '1px solid rgba(83,216,251,0.3)',
+              background: 'rgba(83,216,251,0.08)',
+              color: '#53d8fb',
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: 'pointer',
+              outline: 'none',
+            }}
+          >
+            {LANGUAGES.map(lang => (
+              <option key={lang.code} value={lang.code} style={{ color: '#0f172a', background: '#fff' }}>
+                {lang.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <ConnectButton

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
 import { CONTRACT_ADDRESS, CONTRACT_ABI } from '../contract'
+import { useTranslation } from 'react-i18next'
 
 // 计算发布者的信誉数据（字段索引：title 在 [1]）
 function calcPublisherReputation(listingsData) {
@@ -21,17 +22,18 @@ function calcPublisherReputation(listingsData) {
   return publisherStats
 }
 
-function getReputationBadge(settled, cancelled) {
+function getReputationBadge(settled, cancelled, t) {
   const total = settled + cancelled
-  if (total === 0n) return { emoji: '🆕', label: '新链接', color: '#94a3b8' }
+  if (total === 0n) return { emoji: '🆕', label: t('explore.badge_new'), color: '#94a3b8' }
   const rate = Number(settled * 100n / total)
-  if (rate >= 95) return { emoji: '⭐', label: `放款率 ${rate}%`, color: '#10b981' }
-  if (rate >= 80) return { emoji: '👍', label: `放款率 ${rate}%`, color: '#22c55e' }
-  if (rate >= 60) return { emoji: '📊', label: `放款率 ${rate}%`, color: '#f59e0b' }
-  return { emoji: '⚠️', label: `放款率 ${rate}%`, color: '#ef4444' }
+  if (rate >= 95) return { emoji: '⭐', label: t('explore.badge_settle_rate', { rate }), color: '#10b981' }
+  if (rate >= 80) return { emoji: '👍', label: t('explore.badge_settle_rate', { rate }), color: '#22c55e' }
+  if (rate >= 60) return { emoji: '📊', label: t('explore.badge_settle_rate', { rate }), color: '#f59e0b' }
+  return { emoji: '⚠️', label: t('explore.badge_settle_rate', { rate }), color: '#ef4444' }
 }
 
 export default function Home() {
+  const { t } = useTranslation()
   const { address, isConnected } = useAccount()
   const publicClient = usePublicClient()
   const [search, setSearch] = useState('')
@@ -167,14 +169,14 @@ export default function Home() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>探索推广链接</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>{t('explore.title')}</h1>
       <p style={{ color: '#94a3b8', marginBottom: 24 }}>
-        浏览推广链接，点击领取。链接内容仅领取后可见。
+        {t('explore.subtitle')}
       </p>
 
       <input
         type="text"
-        placeholder="搜索标题..."
+        placeholder={t('explore.search_placeholder')}
         value={search}
         onChange={e => setSearch(e.target.value)}
         style={{
@@ -189,7 +191,7 @@ export default function Home() {
         }}
       />
 
-      {isLoading && <p style={{ color: '#94a3b8' }}>加载中...</p>}
+      {isLoading && <p style={{ color: '#94a3b8' }}>{t('explore.loading')}</p>}
 
       {/* 置顶推荐链接 */}
 
@@ -199,7 +201,7 @@ export default function Home() {
           .map((item, i) => {
             const d = item.data
             const creator = d[0]
-            const title = d[1] || '(无标题)'
+            const title = d[1] || t('explore.untitled')
             const extraBonus = d[4]
             const maxClaims = d[5]
             const claimedCount = d[6]
@@ -209,10 +211,11 @@ export default function Home() {
             const isFull = claimedCount >= maxClaims
             const userHasClaimed = userClaimedSet.has(item.linkId)
 
-            const linkBadge = getReputationBadge(settledCount, cancelledCount)
+            const linkBadge = getReputationBadge(settledCount, cancelledCount, t)
             const pubBadge = getReputationBadge(
               publisherRep[creator.toLowerCase()]?.settled || 0n,
-              publisherRep[creator.toLowerCase()]?.cancelled || 0n
+              publisherRep[creator.toLowerCase()]?.cancelled || 0n,
+              t
             )
 
             return (
@@ -228,37 +231,37 @@ export default function Home() {
                   position: 'absolute', top: -1, right: 16,
                   background: '#f59e0b', color: '#fff', fontSize: 11,
                   fontWeight: 700, padding: '3px 10px', borderRadius: '0 0 6px 6px',
-                }}>⭐ 平台推荐</div>}
+                }}>{t('explore.featured_section')}</div>}
                 {!d[11] && d[10] && BigInt(d[10]) > BigInt(Math.floor(Date.now() / 1000)) && <div style={{
                   position: 'absolute', top: -1, right: 16,
                   background: '#3b82f6', color: '#fff', fontSize: 11,
                   fontWeight: 700, padding: '3px 10px', borderRadius: '0 0 6px 6px',
-                }}>📌 置顶</div>}
+                }}>{t('explore.ad_boosted')}</div>}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <div style={{ flex: 1, overflow: 'hidden' }}>
                     <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 4 }}>
                       {title}
-                      {completed && <span style={{ marginLeft: 8, fontSize: 12, color: '#10b981' }}>✅ 已完成</span>}
+                      {completed && <span style={{ marginLeft: 8, fontSize: 12, color: '#10b981' }}>{t('explore.badge_completed')}</span>}
                     </div>
                     <div style={{ fontSize: 13, color: '#64748b', marginBottom: 4 }}>
-                      发布者: {creator ? creator.slice(0, 6) + '...' + creator.slice(-4) : '-'}
+                      {t('explore.publisher')}: {creator ? creator.slice(0, 6) + '...' + creator.slice(-4) : '-'}
                     </div>
                     <div style={{ fontSize: 13, color: '#64748b', marginBottom: 4 }}>
-                      返利: <span style={{ color: extraBonus >= 0n ? '#10b981' : '#ef4444', fontWeight: 600 }}>
+                      {t('explore.bonus')}: <span style={{ color: extraBonus >= 0n ? '#10b981' : '#ef4444', fontWeight: 600 }}>
                         {formatExtraBonus(extraBonus)} USDC
                       </span>
-                      &nbsp;| 配额: {claimedCount.toString()}/{maxClaims.toString()}
+                      &nbsp;| {t('explore.quota')}: {claimedCount.toString()}/{maxClaims.toString()}
                     </div>
 
                     {/* 链接内容：仅已领取者可见 */}
                     <div style={{ fontSize: 13, marginTop: 2, marginBottom: 4 }}>
                       {userHasClaimed ? (
                         <span style={{ color: '#059669', fontWeight: 600 }}>
-                          🔓 已领取 — 去详情页查看链接
+                          {t('explore.link_unlocked')}
                         </span>
                       ) : (
                         <span style={{ color: '#94a3b8', fontWeight: 500 }}>
-                          🔒 领取后在详情页查看链接
+                          {t('explore.link_locked')}
                         </span>
                       )}
                     </div>
@@ -266,14 +269,14 @@ export default function Home() {
                     {/* 信誉双行展示 */}
                     <div style={{ fontSize: 12, marginTop: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
                       <div>
-                        <span style={{ color: '#64748b', fontWeight: 500 }}>📎 本链接: </span>
+                        <span style={{ color: '#64748b', fontWeight: 500 }}>{t('explore.link_badge')}: </span>
                         <span style={{ color: linkBadge.color, fontWeight: 600 }}>{linkBadge.emoji} {linkBadge.label}</span>
                         <span style={{ color: '#94a3b8', marginLeft: 4 }}>
                           ({settledCount.toString()}/{settledCount + cancelledCount > 0n ? (settledCount + cancelledCount).toString() : '0'})
                         </span>
                       </div>
                       <div>
-                        <span style={{ color: '#64748b', fontWeight: 500 }}>👤 发布者: </span>
+                        <span style={{ color: '#64748b', fontWeight: 500 }}>{t('explore.publisher_badge')}: </span>
                         <span style={{ color: pubBadge.color, fontWeight: 600 }}>{pubBadge.emoji} {pubBadge.label}</span>
                         <span style={{ color: '#94a3b8', marginLeft: 4 }}>
                           ({publisherRep[creator.toLowerCase()]?.settled?.toString() || '0'} / {(publisherRep[creator.toLowerCase()]?.settled || 0n) + (publisherRep[creator.toLowerCase()]?.cancelled || 0n) > 0n
@@ -291,7 +294,7 @@ export default function Home() {
                       cursor: 'pointer', marginLeft: 12, whiteSpace: 'nowrap', flexShrink: 0,
                     }}
                   >
-                    详情
+                    {t('explore.view_detail')}
                   </button>
                   <button
                     onClick={() => handleClaim(item.linkId)}
@@ -309,10 +312,10 @@ export default function Home() {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {claiming === item.linkId ? '处理中...'
-                      : userHasClaimed ? '已领取'
-                      : isFull ? '已满'
-                      : isConnected ? '领取' : '连接钱包'}
+                    {claiming === item.linkId ? t('explore.processing')
+                      : userHasClaimed ? t('explore.claimed')
+                      : isFull ? t('explore.full')
+                      : isConnected ? t('explore.claim') : t('explore.connect_wallet')}
                   </button>
                 </div>
               </div>
@@ -322,7 +325,7 @@ export default function Home() {
 
       {!isLoading && listings.length === 0 && (
         <p style={{ color: '#94a3b8', textAlign: 'center', marginTop: 48 }}>
-          暂无推广链接。请先连接钱包创建。
+          {t('explore.empty')}
         </p>
       )}
     </div>

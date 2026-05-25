@@ -7,6 +7,7 @@ import { RainbowKitProvider, getDefaultConfig, lightTheme } from '@rainbow-me/ra
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
 import '@rainbow-me/rainbowkit/styles.css'
 import App from './App'
+import './i18n'
 import './index.css'
 
 const config = getDefaultConfig({

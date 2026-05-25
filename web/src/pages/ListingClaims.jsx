@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
+import { useTranslation } from 'react-i18next'
 import { CONTRACT_ADDRESS, CONTRACT_ABI } from '../contract'
 
 const CLAIM_STATUS = ['Pending', 'Confirmed', 'Settled', 'Cancelled']
@@ -24,6 +25,7 @@ const formatUSDC = (raw) => {
 }
 
 export default function ListingClaims() {
+  const { t } = useTranslation()
   const { linkId } = useParams()
   const decodedId = decodeURIComponent(linkId)
   const { address } = useAccount()
@@ -85,20 +87,20 @@ export default function ListingClaims() {
         args,
       })
     } catch (e) {
-      alert(`${fn} 失败: ${e.shortMessage || e.message}`)
+      alert(t('claims_page.action_failed', { action: fn, message: e.shortMessage || e.message }))
     }
     setActionLoading(null)
   }
 
   const isPublisher = listing && listing[0].toLowerCase() === address?.toLowerCase()
 
-  if (isLoading) return <p style={{ textAlign: 'center', marginTop: 80, color: '#94a3b8' }}>加载中...</p>
+  if (isLoading) return <p style={{ textAlign: 'center', marginTop: 80, color: '#94a3b8' }}>{t('claims_page.loading')}</p>
 
   return (
     <div style={{ maxWidth: 800, margin: '0 auto' }}>
       <div style={{ marginBottom: 20 }}>
         <Link to="/dashboard" style={{ fontSize: 14, color: '#3b82f6', textDecoration: 'none' }}>
-          ← 返回 Dashboard
+          ← {t('claims_page.back_to_dashboard')}
         </Link>
       </div>
 
@@ -106,19 +108,17 @@ export default function ListingClaims() {
         <h1 style={{ fontSize: 24, fontWeight: 700, margin: '0 0 8px' }}>{decodedId}</h1>
         {listing && (
           <div style={{ fontSize: 14, color: '#64748b' }}>
-            返利: <b>{listing[4] >= 0n ? '+' : ''}{formatUSDC(listing[4])} USDC</b> | 
-            领取进度: {listing[6].toString()}/{listing[5].toString()} | 
-            状态: {listing[9] ? <span style={{ color: '#10b981' }}>✅ 已完成</span> : <span>进行中</span>}
+            {t('claims_page.status')}: {listing[9] ? <span style={{ color: '#10b981' }}>✅ {t('claims_page.status_confirmed')}</span> : t('claims_page.status_pending')}
           </div>
         )}
       </div>
 
-      <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 16 }}>领取记录 ({claims?.length || 0})</h2>
+      <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 16 }}>{t('claims_page.title', { count: claims?.length || 0 })}</h2>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {(!claims || claims.length === 0) && (
           <div style={{ textAlign: 'center', padding: 48, background: '#f8fafc', borderRadius: 12, border: '1px dashed #cbd5e1' }}>
-            <p style={{ color: '#94a3b8' }}>暂无领取记录</p>
+            <p style={{ color: '#94a3b8' }}>{t('claims_page.no_claims')}</p>
           </div>
         )}
         {(claims || []).map((claim, ci) => {
@@ -142,32 +142,32 @@ export default function ListingClaims() {
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                   <span style={{ fontSize: 16, fontWeight: 600 }}>#{claim.claimId.toString()}</span>
-                  <span style={{ 
-                    fontSize: 12, 
-                    padding: '2px 8px', 
-                    borderRadius: 20, 
-                    background: STATUS_COLORS[status] + '20', 
+                  <span style={{
+                    fontSize: 12,
+                    padding: '2px 8px',
+                    borderRadius: 20,
+                    background: STATUS_COLORS[status] + '20',
                     color: STATUS_COLORS[status],
                     fontWeight: 600
                   }}>
-                    {status}
+                    {t('contract.status_' + statusIdx)}
                   </span>
                   <span style={{ fontSize: 12, color: '#94a3b8' }}>
                     {new Date(createdAt).toLocaleString()}
                   </span>
                 </div>
-                
+
                 <div style={{ fontSize: 14, color: '#475569', marginBottom: 12 }}>
-                  领取者: <code style={{ background: '#f1f5f9', padding: '2px 4px', borderRadius: 4 }}>{c[1]}</code>
+                  {t('claims_page.claimant')}: <code style={{ background: '#f1f5f9', padding: '2px 4px', borderRadius: 4 }}>{c[1]}</code>
                 </div>
 
                 {(status === 'Confirmed' || status === 'Settled') && notes && (
                   <div style={{ background: '#f8fafc', padding: 12, borderRadius: 8, border: '1px solid #f1f5f9' }}>
-                    <div style={{ fontSize: 13, color: '#64748b', marginBottom: 4, fontWeight: 600 }}>📋 提交凭证</div>
+                    <div style={{ fontSize: 13, color: '#64748b', marginBottom: 4, fontWeight: 600 }}>📋 {t('claims_page.notes')}</div>
                     <div style={{ fontSize: 14, color: '#0f172a', whiteSpace: 'pre-wrap' }}>{notes}</div>
                     {contact && (
                       <div style={{ marginTop: 8, fontSize: 13, color: '#64748b' }}>
-                        <span style={{ fontWeight: 600 }}>📞 联系方式:</span> {contact}
+                        <span style={{ fontWeight: 600 }}>📞 {t('claims_page.contact')}:</span> {contact}
                       </div>
                     )}
                   </div>
@@ -185,7 +185,7 @@ export default function ListingClaims() {
                       cursor: 'pointer', opacity: actionLoading === 'settle-' + claim.claimId ? 0.6 : 1
                     }}
                   >
-                    {actionLoading === 'settle-' + claim.claimId ? '处理中...' : '通过并结算'}
+                    {actionLoading === 'settle-' + claim.claimId ? t('claims_page.settling') : t('claims_page.settle')}
                   </button>
                   <button
                     onClick={() => handleAction('rejectClaim', [BigInt(claim.claimId)], 'reject-' + claim.claimId)}
@@ -196,24 +196,24 @@ export default function ListingClaims() {
                       cursor: 'pointer', opacity: actionLoading === 'reject-' + claim.claimId ? 0.6 : 1
                     }}
                   >
-                    {actionLoading === 'reject-' + claim.claimId ? '处理中...' : '驳回'}
+                    {actionLoading === 'reject-' + claim.claimId ? t('claims_page.rejecting') : t('claims_page.reject')}
                   </button>
                 </div>
               )}
 
               {status === 'Settled' && (
                 <div style={{ color: '#10b981', fontWeight: 600, fontSize: 14, marginLeft: 20 }}>
-                  ✅ 已结算
+                  ✅ {t('claims_page.settle_success')}
                 </div>
               )}
               {status === 'Cancelled' && (
                 <div style={{ color: '#94a3b8', fontWeight: 600, fontSize: 14, marginLeft: 20 }}>
-                  ❌ 已取消/驳回
+                  ❌ {t('claims_page.reject_success')}
                 </div>
               )}
               {status === 'Pending' && (
                 <div style={{ color: '#f59e0b', fontSize: 13, marginLeft: 20 }}>
-                  等待领取者确认
+                  {t('claims_page.status_pending')}
                 </div>
               )}
             </div>

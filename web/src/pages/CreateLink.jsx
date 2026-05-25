@@ -3,8 +3,11 @@ import { useAccount } from 'wagmi'
 import { useWriteContract, useWaitForTransactionReceipt } from 'wagmi'
 import { CONTRACT_ADDRESS, CONTRACT_ABI, USDC_ADDRESS, USDC_ABI } from '../contract'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { useTranslation } from 'react-i18next'
+import '../i18n'
 
 export default function CreateLink() {
+  const { t } = useTranslation()
   const { isConnected } = useAccount()
   const [linkId, setLinkId] = useState('')
   const [title, setTitle] = useState('')
@@ -61,7 +64,7 @@ export default function CreateLink() {
         })
         setTxHash(hash)
       } catch (e) {
-        setError('Approve failed: ' + (e.shortMessage || e.message))
+        setError(t('create.failed') + ': ' + (e.shortMessage || e.message))
         setStep('form')
       }
     } else {
@@ -82,7 +85,7 @@ export default function CreateLink() {
       setTxHash(hash)
       setStep('done')
     } catch (e) {
-      setError('创建失败: ' + (e.shortMessage || e.message))
+      setError(t('create.failed') + ': ' + (e.shortMessage || e.message))
       setStep('form')
     }
   }
@@ -103,7 +106,7 @@ export default function CreateLink() {
   if (!isConnected) {
     return (
       <div style={{ textAlign: 'center', marginTop: 80 }}>
-        <h2 style={{ marginBottom: 16 }}>连接钱包以创建推广链接</h2>
+        <h2 style={{ marginBottom: 16 }}>{t('create.subtitle')}</h2>
         <ConnectButton />
       </div>
     )
@@ -113,66 +116,66 @@ export default function CreateLink() {
     return (
       <div style={{ textAlign: 'center', marginTop: 80 }}>
         <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
-        <h2>创建成功!</h2>
-        <p style={{ fontSize: 13, color: '#64748b', marginTop: 8 }}>链接已上链，仅领取后可见</p>
-        {txHash && <p style={{ fontSize: 13, color: '#64748b', wordBreak: 'break-all' }}>交易: {txHash}</p>}
-        <button onClick={resetForm} style={{ marginTop: 16, padding: '10px 24px', borderRadius: 8, border: 'none', background: '#3b82f6', color: '#fff', fontWeight: 600, cursor: 'pointer' }}>再创建一个</button>
+        <h2>{t('create.success')}</h2>
+        <p style={{ fontSize: 13, color: '#64748b', marginTop: 8 }}>{t('create.actual_link_hint')}</p>
+        {txHash && <p style={{ fontSize: 13, color: '#64748b', wordBreak: 'break-all' }}>{t('create.success')}: {txHash}</p>}
+        <button onClick={resetForm} style={{ marginTop: 16, padding: '10px 24px', borderRadius: 8, border: 'none', background: '#3b82f6', color: '#fff', fontWeight: 600, cursor: 'pointer' }}>{t('create.submit')}</button>
       </div>
     )
   }
 
   return (
     <div style={{ maxWidth: 480, margin: '0 auto' }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>创建推广链接</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>{t('create.title')}</h1>
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
         <div>
           <label style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>
-            链接标识 <span style={{ fontWeight: 400, color: '#64748b' }}>短 ID，显示在列表和详情页</span>
+            {t('create.link_id')} <span style={{ fontWeight: 400, color: '#64748b' }}>{t('create.link_id_hint')}</span>
           </label>
           <input required value={linkId} onChange={e => setLinkId(e.target.value)}
-            placeholder="例如: openai-gift-001" style={inputStyle} />
+            placeholder={t('create.link_id_placeholder')} style={inputStyle} />
         </div>
 
         <div>
           <label style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>
-            标题 <span style={{ fontWeight: 400, color: '#64748b' }}>公开显示</span>
+            {t('create.title_field')} <span style={{ fontWeight: 400, color: '#64748b' }}>{t('create.title_hint')}</span>
           </label>
           <input required value={title} onChange={e => setTitle(e.target.value)}
-            placeholder="例如: OpenAI $10 赠金邀请" style={inputStyle} />
+            placeholder={t('create.title_placeholder')} style={inputStyle} />
         </div>
 
         <div>
           <label style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>
-            说明 <span style={{ fontWeight: 400, color: '#64748b' }}>详情页显示</span>
+            {t('create.description')} <span style={{ fontWeight: 400, color: '#64748b' }}>{t('create.description_hint')}</span>
           </label>
           <textarea value={description} onChange={e => setDescription(e.target.value)}
-            placeholder="使用条件、有效期等说明..." rows={3}
+            placeholder={t('create.description_placeholder')} rows={3}
             style={{ ...inputStyle, resize: 'vertical' }} />
         </div>
 
         <div>
           <label style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>
-            实际链接 <span style={{ fontWeight: 400, color: '#ef4444' }}>仅领取后可见</span>
+            {t('create.actual_link')} <span style={{ fontWeight: 400, color: '#ef4444' }}>{t('create.actual_link_hint')}</span>
           </label>
           <input required value={actualLink} onChange={e => setActualLink(e.target.value)}
-            placeholder="https://example.com/refer/abc123" style={inputStyle} />
-          <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>真实推广链接/优惠码，上链但前端只在领取后显示</div>
+            placeholder={t('create.actual_link_placeholder')} style={inputStyle} />
+          <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>{t('create.actual_link_hint')}</div>
         </div>
 
         <div>
           <label style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>
-            每条返利 (USDC) <span style={{ fontWeight: 400, color: '#10b981' }}>发布者出钱</span>
+            {t('create.extra_bonus')} <span style={{ fontWeight: 400, color: '#10b981' }}>{t('create.extra_bonus_hint')}</span>
           </label>
           <input required type="number" step="0.01" min="0" value={extraBonus}
             onChange={e => setExtraBonus(e.target.value)}
-            placeholder="例如: 5" style={inputStyle} />
-          <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>付款后领取者提交凭证，你审核结算后自动发放</div>
+            placeholder={t('create.extra_bonus')} style={inputStyle} />
+          <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>{t('create.extra_bonus_hint')}</div>
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>可领取次数</label>
+          <label style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{t('create.max_claims')}</label>
           <input required type="number" min="1" value={maxClaims}
             onChange={e => setMaxClaims(e.target.value)} style={inputStyle} />
         </div>
@@ -182,20 +185,20 @@ export default function CreateLink() {
         {step === 'approve' ? (
           <div>
             <p style={{ fontSize: 14, color: '#64748b', marginBottom: 12 }}>
-              请先授权合约使用 USDC ({extraBonus} × {maxClaims} = {parseFloat(extraBonus) * parseInt(maxClaims)} USDC)
+              {t('create.approve_first')} ({extraBonus} × {maxClaims} = {parseFloat(extraBonus) * parseInt(maxClaims)} USDC)
             </p>
-            {txHash && !approved ? <p style={{ fontSize: 13, color: '#f59e0b' }}>等待确认...</p>
+            {txHash && !approved ? <p style={{ fontSize: 13, color: '#f59e0b' }}>{t('create.submitting')}</p>
               : approved ? (
                 <div>
-                  <p style={{ fontSize: 13, color: '#10b981', marginBottom: 8 }}>✅ 授权成功</p>
-                  <button type="button" onClick={handleApproveDone} style={primaryBtnStyle}>继续创建</button>
+                  <p style={{ fontSize: 13, color: '#10b981', marginBottom: 8 }}>✅ {t('create.success')}</p>
+                  <button type="button" onClick={handleApproveDone} style={primaryBtnStyle}>{t('create.submit')}</button>
                 </div>
-              ) : <p style={{ fontSize: 13, color: '#f59e0b' }}>请在钱包中确认...</p>}
+              ) : <p style={{ fontSize: 13, color: '#f59e0b' }}>{t('create.submitting')}</p>}
           </div>
         ) : step === 'create' ? (
-          <p style={{ fontSize: 14, color: '#f59e0b' }}>创建中...</p>
+          <p style={{ fontSize: 14, color: '#f59e0b' }}>{t('create.submitting')}</p>
         ) : (
-          <button type="submit" style={primaryBtnStyle}>创建链接</button>
+          <button type="submit" style={primaryBtnStyle}>{t('create.submit')}</button>
         )}
       </form>
     </div>

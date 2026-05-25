@@ -1,17 +1,16 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
 import { CONTRACT_ADDRESS, CONTRACT_ABI } from '../contract'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { Link } from 'react-router-dom'
 
-const CLAIM_STATUS = ['Pending', 'Confirmed', 'Settled', 'Cancelled']
-
 const STATUS_COLORS = {
-  'Pending': '#f59e0b',
-  'Confirmed': '#3b82f6',
-  'Settled': '#10b981',
-  'Cancelled': '#94a3b8',
+  0: '#f59e0b',
+  1: '#3b82f6',
+  2: '#10b981',
+  3: '#94a3b8',
 }
 
 const formatUSDC = (raw) => {
@@ -25,6 +24,7 @@ const formatUSDC = (raw) => {
 }
 
 export default function Dashboard() {
+  const { t } = useTranslation()
   const { address, isConnected } = useAccount()
   const publicClient = usePublicClient()
   const [tab, setTab] = useState('listings')
@@ -139,7 +139,7 @@ export default function Dashboard() {
       setConfirmNotes('')
       setConfirmContact('')
     } catch (e) {
-      alert(`确认失败: ${e.shortMessage || e.message}`)
+      alert(t('dashboard.confirm_failed') + ': ' + (e.shortMessage || e.message))
     }
     setActionLoading(null)
   }
@@ -154,7 +154,7 @@ export default function Dashboard() {
         args,
       })
     } catch (e) {
-      alert(`${fn} failed: ${e.shortMessage || e.message}`)
+      alert(t('dashboard.action_failed') + ': ' + (e.shortMessage || e.message))
     }
     setActionLoading(null)
   }
@@ -162,7 +162,7 @@ export default function Dashboard() {
   if (!isConnected) {
     return (
       <div style={{ textAlign: 'center', marginTop: 80 }}>
-        <h2 style={{ marginBottom: 16 }}>连接钱包查看我的数据</h2>
+        <h2 style={{ marginBottom: 16 }}>{t('dashboard.connect')}</h2>
         <ConnectButton />
       </div>
     )
@@ -170,15 +170,15 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>我的</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>{t('dashboard.title')}</h1>
 
       {/* Tabs */}
       <div style={{ display: 'flex', gap: 0, marginBottom: 24, borderBottom: '2px solid #e2e8f0' }}>
         <TabBtn active={tab === 'listings'} onClick={() => { setTab('listings'); setListingsPage(1) }}>
-          我的发布 ({myListings.length})
+          {t('dashboard.tab_listings')} ({myListings.length})
         </TabBtn>
         <TabBtn active={tab === 'claims'} onClick={() => { setTab('claims'); setClaimsPage(1) }}>
-          我的领取 ({(myClaims || []).length})
+          {t('dashboard.tab_claims')} ({(myClaims || []).length})
         </TabBtn>
       </div>
 
@@ -189,7 +189,7 @@ export default function Dashboard() {
       }}>
         <div style={{ flex: 1, minWidth: 200 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-            🔵 作为发布者
+            🔵 {t('dashboard.as_publisher')}
           </div>
           {(() => {
             const settled = myListings.reduce((s, l) => s + BigInt(l.data[7]), 0n)
@@ -198,35 +198,35 @@ export default function Dashboard() {
             const rate = total > 0n ? Number(settled * 100n / total) : null
             return (
               <div style={{ fontSize: 13, color: '#64748b' }}>
-                链接: {myListings.length} 个 | 结算: {settled.toString()} 笔 | 驳回: {cancelled.toString()} 笔
+                {t('dashboard.links_count', { count: myListings.length })} | {t('dashboard.settled', { count: settled.toString() })} | {t('dashboard.rejected', { count: cancelled.toString() })}
                 {rate !== null && (
                   <span style={{ marginLeft: 8, fontWeight: 600, color: rate >= 80 ? '#10b981' : '#ef4444' }}>
-                    | 放款率: {rate}%
+                    | {t('dashboard.settle_rate', { rate })}
                   </span>
                 )}
-                {rate === null && <span style={{ marginLeft: 8, color: '#94a3b8' }}>| 暂无数据</span>}
+                {rate === null && <span style={{ marginLeft: 8, color: '#94a3b8' }}>| {t('dashboard.no_data')}</span>}
               </div>
             )
           })()}
         </div>
         <div style={{ flex: 1, minWidth: 200 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-            🟢 作为领取者
+            🟢 {t('dashboard.as_claimant')}
           </div>
           {(() => {
-            const settled = (myClaims || []).filter(c => Number(c.data[2]) === 2).length // status 2 = Settled
-            const cancelled = (myClaims || []).filter(c => Number(c.data[2]) === 3).length // status 3 = Cancelled
+            const settled = (myClaims || []).filter(c => Number(c.data[2]) === 2).length
+            const cancelled = (myClaims || []).filter(c => Number(c.data[2]) === 3).length
             const total = settled + cancelled
             const rate = total > 0 ? Math.round(settled * 100 / total) : null
             return (
               <div style={{ fontSize: 13, color: '#64748b' }}>
-                领取: {(myClaims || []).length} 次 | 成交: {settled} 次 | 取消/驳回: {cancelled} 次
+                {t('dashboard.claims_count', { count: (myClaims || []).length })} | {t('dashboard.deals', { count: settled })} | {t('dashboard.canceled', { count: cancelled })}
                 {rate !== null && (
                   <span style={{ marginLeft: 8, fontWeight: 600, color: rate >= 80 ? '#10b981' : '#ef4444' }}>
-                    | 成交率: {rate}%
+                    | {t('dashboard.deal_rate', { rate })}
                   </span>
                 )}
-                {rate === null && <span style={{ marginLeft: 8, color: '#94a3b8' }}>| 暂无数据</span>}
+                {rate === null && <span style={{ marginLeft: 8, color: '#94a3b8' }}>| {t('dashboard.no_data')}</span>}
               </div>
             )
           })()}
@@ -237,7 +237,7 @@ export default function Dashboard() {
       {tab === 'listings' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {myListings.length === 0 && (
-            <p style={{ color: '#94a3b8', textAlign: 'center', marginTop: 48 }}>暂无发布</p>
+            <p style={{ color: '#94a3b8', textAlign: 'center', marginTop: 48 }}>{t('dashboard.no_listings')}</p>
           )}
           {pagedListings.map((item, i) => {
             const d = item.data
@@ -255,10 +255,10 @@ export default function Dashboard() {
                   <div>
                     <div style={{ fontWeight: 600, marginBottom: 4 }}>
                       {item.linkId}
-                      {completed && <span style={{ marginLeft: 8, fontSize: 12, color: '#10b981' }}>✅ 已完成</span>}
+                      {completed && <span style={{ marginLeft: 8, fontSize: 12, color: '#10b981' }}>✅ {t('dashboard.settled_done')}</span>}
                     </div>
                     <div style={{ fontSize: 13, color: '#64748b' }}>
-                      返利: <b>{extraBonus >= 0n ? '+' : ''}{formatUSDC(extraBonus)} USDC</b> | 领取: {claimedCount.toString()}/{maxClaims.toString()}
+                      {t('dashboard.bonus')}: <b>{extraBonus >= 0n ? '+' : ''}{formatUSDC(extraBonus)} USDC</b> | {t('dashboard.quota')}: {claimedCount.toString()}/{maxClaims.toString()}
                     </div>
                   </div>
                   <Link 
@@ -269,7 +269,7 @@ export default function Dashboard() {
                       fontWeight: 600
                     }}
                   >
-                    管理领取记录 {claimList.length > 0 ? `(${claimList.length})` : ''} →
+                    {t('dashboard.manage_claims')} {claimList.length > 0 ? `(${claimList.length})` : ''} →
                   </Link>
                   <button
                     onClick={() => setBoostModal(item.linkId)}
@@ -280,7 +280,7 @@ export default function Dashboard() {
                       cursor: 'pointer', whiteSpace: 'nowrap',
                     }}
                   >
-                    📌 置顶
+                    📌 {t('dashboard.boost')}
                   </button>
                 </div>
               </div>
@@ -300,13 +300,12 @@ export default function Dashboard() {
       {tab === 'claims' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {(!myClaims || myClaims.length === 0) && (
-            <p style={{ color: '#94a3b8', textAlign: 'center', marginTop: 48 }}>暂无领取记录</p>
+            <p style={{ color: '#94a3b8', textAlign: 'center', marginTop: 48 }}>{t('dashboard.no_claims')}</p>
           )}
           {pagedClaims.map((item, i) => {
             const claim = item.data
             const linkId = claim[0]
             const statusIdx = Number(claim[2])
-            const status = CLAIM_STATUS[statusIdx] || 'Unknown'
             const createdAt = Number(claim[3]) * 1000
             const notes = claim[5]
             const contact = claim[6]
@@ -318,44 +317,44 @@ export default function Dashboard() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 600, marginBottom: 4 }}>
-                      #{item.claimId.toString()} — {linkId}
+                      #{item.claimId.toString()} — {t('dashboard.listing_id')}: {linkId}
                     </div>
                     <div style={{ fontSize: 13, color: '#64748b' }}>
-                      状态: <span style={{ color: STATUS_COLORS[status], fontWeight: 600 }}>{status}</span>
+                      {t('dashboard.status')}: <span style={{ color: STATUS_COLORS[statusIdx], fontWeight: 600 }}>{t('contract.status_' + statusIdx)}</span>
                       &nbsp;| {new Date(createdAt).toLocaleDateString()}
                     </div>
-                    {(status === 'Settled' || status === 'Cancelled') && (
+                    {(statusIdx === 2 || statusIdx === 3) && (
                       <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 2 }}>
-                        {status === 'Settled' ? '✅ 结算完成' : '❌ 已取消/已驳回'}
+                        {statusIdx === 2 ? t('dashboard.settled_done') : t('dashboard.cancelled_done')}
                       </div>
                     )}
                     {/* 已提交的凭证信息 */}
-                    {(status === 'Confirmed' || status === 'Settled') && notes && (
+                    {(statusIdx === 1 || statusIdx === 2) && notes && (
                       <div style={{ fontSize: 12, marginTop: 4, padding: '6px 8px', background: '#f1f5f9', borderRadius: 4 }}>
-                        <div style={{ color: '#475569' }}>📋 凭证: {notes}</div>
-                        {contact && <div style={{ color: '#475569' }}>📞 联系方式: {contact}</div>}
+                        <div style={{ color: '#475569' }}>📋 {t('dashboard.evidence')}: {notes}</div>
+                        {contact && <div style={{ color: '#475569' }}>📞 {t('dashboard.contact')}: {contact}</div>}
                       </div>
                     )}
                   </div>
 
                   <div style={{ display: 'flex', gap: 8, flexShrink: 0, marginLeft: 10 }}>
-                    {status === 'Pending' && (
+                    {statusIdx === 0 && (
                       <>
                         <ActionBtn
-                          label="确认成交"
+                          label={t('dashboard.confirm')}
                           loading={actionLoading === 'confirm'}
                           onClick={() => setConfirmModal({ claimId: item.claimId })}
                         />
                         <ActionBtn
-                          label="取消"
+                          label={t('dashboard.cancel')}
                           variant="secondary"
                           loading={actionLoading === 'cancel'}
                           onClick={() => handleAction('cancel', [BigInt(item.claimId)], 'cancel')}
                         />
                       </>
                     )}
-                    {status === 'Confirmed' && (
-                      <span style={{ fontSize: 12, color: '#94a3b8' }}>等待发布者审核</span>
+                    {statusIdx === 1 && (
+                      <span style={{ fontSize: 12, color: '#94a3b8' }}>{t('dashboard.waiting_review')}</span>
                     )}
                   </div>
                 </div>
@@ -383,17 +382,17 @@ export default function Dashboard() {
             background: '#fff', borderRadius: 12, padding: 24,
             maxWidth: 420, width: '90%', boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
           }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 16px', fontSize: 18 }}>确认成交 — #{confirmModal.claimId.toString()}</h3>
+            <h3 style={{ margin: '0 0 16px', fontSize: 18 }}>{t('dashboard.confirm_modal_title')} — #{confirmModal.claimId.toString()}</h3>
             <p style={{ fontSize: 13, color: '#64748b', marginBottom: 16 }}>
-              请提供凭证信息，方便发布者核实后放款
+              {t('dashboard.confirm_modal_hint')}
             </p>
 
             <div style={{ marginBottom: 14 }}>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4, color: '#374151' }}>
-                凭证信息 <span style={{ color: '#ef4444' }}>*</span>
+                {t('dashboard.evidence')} <span style={{ color: '#ef4444' }}>*</span>
               </label>
               <textarea
-                placeholder="订单号 / 交易哈希 / 截图链接 / 其他凭证"
+                placeholder={t('dashboard.confirm_evidence_placeholder')}
                 value={confirmNotes}
                 onChange={e => setConfirmNotes(e.target.value)}
                 rows={3}
@@ -407,11 +406,11 @@ export default function Dashboard() {
 
             <div style={{ marginBottom: 20 }}>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4, color: '#374151' }}>
-                联系方式
+                {t('dashboard.contact')}
               </label>
               <input
                 type="text"
-                placeholder="TG / 邮箱 / 手机（选填）"
+                placeholder={t('dashboard.confirm_contact_placeholder')}
                 value={confirmContact}
                 onChange={e => setConfirmContact(e.target.value)}
                 style={{
@@ -431,7 +430,7 @@ export default function Dashboard() {
                   color: '#475569',
                 }}
               >
-                取消
+                {t('dashboard.cancel_action')}
               </button>
               <button
                 onClick={() => handleConfirmWithEvidence(confirmModal.claimId)}
@@ -444,7 +443,7 @@ export default function Dashboard() {
                   opacity: actionLoading === 'confirm' ? 0.6 : 1,
                 }}
               >
-                {actionLoading === 'confirm' ? '提交中...' : '确认并提交凭证'}
+                {actionLoading === 'confirm' ? t('dashboard.confirming') : t('dashboard.confirm_submit')}
               </button>
             </div>
           </div>
@@ -462,14 +461,14 @@ export default function Dashboard() {
             background: '#fff', borderRadius: 12, padding: 24,
             maxWidth: 380, width: '90%',
           }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 8px', fontSize: 18 }}>📌 置顶链接</h3>
+            <h3 style={{ margin: '0 0 8px', fontSize: 18 }}>📌 {t('dashboard.boost_modal_title')}</h3>
             <p style={{ fontSize: 13, color: '#64748b', marginBottom: 16 }}>
-              标识: {boostModal}<br />
-              置顶后链接在市场中优先展示，按天计费。
+              {t('dashboard.boost_modal_id')}: {boostModal}<br />
+              {t('dashboard.boost_modal_desc')}
             </p>
             <div style={{ marginBottom: 16 }}>
               <label style={{ fontSize: 14, color: '#475569', fontWeight: 600, marginBottom: 6, display: 'block' }}>
-                置顶天数
+                {t('dashboard.boost_days')}
               </label>
               <input
                 type="number" min={1} max={365} value={boostDays}
@@ -484,7 +483,7 @@ export default function Dashboard() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button onClick={() => setBoostModal(null)}
                 style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-                取消
+                {t('dashboard.cancel_action')}
               </button>
               <button onClick={async () => {
                 setActionLoading('boost')
@@ -500,7 +499,7 @@ export default function Dashboard() {
                   })
                   setBoostModal(null)
                 } catch (e) {
-                  alert('置顶失败: ' + (e.shortMessage || e.message))
+                  alert(t('dashboard.boost_failed') + ': ' + (e.shortMessage || e.message))
                 }
                 setActionLoading(null)
               }} disabled={actionLoading === 'boost'}
@@ -509,7 +508,7 @@ export default function Dashboard() {
                   background: '#3b82f6', color: '#fff', fontSize: 14, fontWeight: 600,
                   cursor: 'pointer', opacity: actionLoading === 'boost' ? 0.6 : 1,
                 }}>
-                {actionLoading === 'boost' ? '处理中...' : '确认置顶'}
+                {actionLoading === 'boost' ? t('dashboard.boost_processing') : t('dashboard.boost_confirm')}
               </button>
             </div>
           </div>
@@ -520,6 +519,7 @@ export default function Dashboard() {
 }
 
 function Pagination({ current, total, pageSize, onChange }) {
+  const { t } = useTranslation()
   const totalPages = Math.ceil(total / pageSize)
   if (totalPages <= 1) return null
 
@@ -534,10 +534,10 @@ function Pagination({ current, total, pageSize, onChange }) {
           opacity: current === 1 ? 0.5 : 1
         }}
       >
-        上一页
+        {t('dashboard.page_prev')}
       </button>
       <span style={{ fontSize: 13, color: '#64748b' }}>
-        第 {current} / {totalPages} 页
+        {t('dashboard.page_of', { current, total: totalPages })}
       </span>
       <button 
         disabled={current === totalPages}
@@ -548,7 +548,7 @@ function Pagination({ current, total, pageSize, onChange }) {
           opacity: current === totalPages ? 0.5 : 1
         }}
       >
-        下一页
+        {t('dashboard.page_next')}
       </button>
     </div>
   )
