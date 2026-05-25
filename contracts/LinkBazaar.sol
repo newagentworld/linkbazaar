@@ -48,7 +48,13 @@ contract LinkBazaar is Ownable, Pausable, ReentrancyGuard {
     /// @notice 当前托管总金额
     uint256 public totalValueLocked;
 
-    /// @notice 下一个 Claim ID
+    /// @notice 置顶价格（USDC/天，6位小数，默认0.1 USDC）
+    uint256 public boostPricePerDay = 100_000;
+
+    /// @notice 置顶累计收入
+    uint256 public boostRevenue;
+
+    /// @notice 平台推荐链接列表
     uint256 public nextClaimId;
 
     /// @notice Claim 状态枚举
@@ -71,6 +77,8 @@ contract LinkBazaar is Ownable, Pausable, ReentrancyGuard {
         uint256 settledCount;
         uint256 cancelledCount;
         bool completed;
+        uint256 boostedUntil;   // 置顶到期时间戳（0=未置顶）
+        bool isFeatured;        // 平台推荐标记（owner 设置）
     }
 
     /// @notice 领取记录
@@ -112,6 +120,13 @@ contract LinkBazaar is Ownable, Pausable, ReentrancyGuard {
     event ListingCompleted(string linkId);
     event PlatformFeeUpdated(uint256 oldFee, uint256 newFee);
     event PlatformWalletUpdated(address indexed oldWallet, address indexed newWallet);
+
+    /// @notice 置顶事件
+    event ListingBoosted(string linkId, address indexed publisher, uint256 days_, uint256 cost, uint256 boostedUntil);
+    /// @notice 推荐标记事件
+    event ListingFeatured(string linkId, bool featured);
+    /// @notice 置顶价格变更事件
+    event BoostPriceUpdated(uint256 oldPrice, uint256 newPrice);
 
     // ═══════════════════════════════════════════════════════════════
     // Modifiers
@@ -184,7 +199,9 @@ contract LinkBazaar is Ownable, Pausable, ReentrancyGuard {
             claimedCount: 0,
             settledCount: 0,
             cancelledCount: 0,
-            completed: false
+            completed: false,
+            boostedUntil: 0,
+            isFeatured: false
         });
 
         if (!linkIdInList[linkId]) {
@@ -354,6 +371,48 @@ contract LinkBazaar is Ownable, Pausable, ReentrancyGuard {
         emit PlatformWalletUpdated(oldWallet, newWallet);
     }
 
+    /// @notice 设置置顶价格
+    function setBoostPrice(uint256 newPrice) external onlyOwner {
+        uint256 oldPrice = boostPricePerDay;
+        boostPricePerDay = newPrice;
+        emit BoostPriceUpdated(oldPrice, newPrice);
+    }
+
+    /// @notice 标记/取消推荐链接
+    function setFeatured(string calldata linkId, bool featured) external onlyOwner {
+        require(listings[linkId].creator != address(0), "link not found");
+        listings[linkId].isFeatured = featured;
+        emit ListingFeatured(linkId, featured);
+    }
+
+    /// @notice 发布者置顶链接（支付 USDC 按天计算）
+    function boostListing(string calldata linkId, uint256 days_) external whenNotPaused nonReentrant {
+        require(listings[linkId].creator == msg.sender, "not the creator");
+        require(days_ > 0 && days_ <= 365, "invalid days");
+        require(listings[linkId].creator != address(0), "link not found");
+
+        uint256 cost = boostPricePerDay * days_;
+        require(usdc.transferFrom(msg.sender, address(this), cost), "USDC transfer failed");
+
+        uint256 newUntil = block.timestamp + days_ * 1 days;
+        if (listings[linkId].boostedUntil > block.timestamp) {
+            // 已有置顶，延长
+            newUntil = listings[linkId].boostedUntil + days_ * 1 days;
+        }
+        listings[linkId].boostedUntil = newUntil;
+        boostRevenue += cost;
+
+        emit ListingBoosted(linkId, msg.sender, days_, cost, newUntil);
+    }
+
+    /// @notice owner 提取置顶收入
+    function withdrawBoostRevenue() external onlyOwner {
+        uint256 amount = boostRevenue;
+        require(amount > 0, "no revenue");
+        boostRevenue = 0;
+        require(usdc.transfer(msg.sender, amount), "USDC transfer failed");
+    }
+
     // ═══════════════════════════════════════════════════════════════
     // View Functions
     // ═══════════════════════════════════════════════════════════════
@@ -370,5 +429,22 @@ contract LinkBazaar is Ownable, Pausable, ReentrancyGuard {
 
     function getLinkIdCount() external view returns (uint256) {
         return linkIdList.length;
+    }
+
+    /// @notice 获取所有推荐链接 ID
+    function getFeaturedLinkIds() external view returns (string[] memory) {
+        uint256 count = 0;
+        for (uint256 i = 0; i < linkIdList.length; i++) {
+            if (listings[linkIdList[i]].isFeatured) count++;
+        }
+        string[] memory featured = new string[](count);
+        uint256 idx = 0;
+        for (uint256 i = 0; i < linkIdList.length; i++) {
+            if (listings[linkIdList[i]].isFeatured) {
+                featured[idx] = linkIdList[i];
+                idx++;
+            }
+        }
+        return featured;
     }
 }

@@ -1,5 +1,5 @@
-// LinkBazaar v9 — 纯发布者付费模式，actualLink 链上存前端仅领取后显示
-export const CONTRACT_ADDRESS = '0xf9a918229986e55ade8315842c0c559ffd0e940a'
+// LinkBazaar v10 — 纯发布者付费模式 + 置顶/推荐功能
+export const CONTRACT_ADDRESS = '0xd96cd665d2497f1be856ea286f1cc40b18aa3033'
 export const USDC_ADDRESS = '0x02C4FC853B5DB68a13da2eFD951060F261aceA4E'
 export const DEPLOY_BLOCK = 0n
 
@@ -33,6 +33,50 @@ export const CONTRACT_ABI = [
   {
     "type": "function",
     "name": "MAX_TVL",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "boostListing",
+    "inputs": [
+      {
+        "name": "linkId",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "days_",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "boostPricePerDay",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "boostRevenue",
     "inputs": [],
     "outputs": [
       {
@@ -213,6 +257,19 @@ export const CONTRACT_ABI = [
   },
   {
     "type": "function",
+    "name": "getFeaturedLinkIds",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "string[]",
+        "internalType": "string[]"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "getLinkIdCount",
     "inputs": [],
     "outputs": [
@@ -306,6 +363,16 @@ export const CONTRACT_ABI = [
       },
       {
         "name": "completed",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "boostedUntil",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "isFeatured",
         "type": "bool",
         "internalType": "bool"
       }
@@ -406,6 +473,37 @@ export const CONTRACT_ABI = [
   },
   {
     "type": "function",
+    "name": "setBoostPrice",
+    "inputs": [
+      {
+        "name": "newPrice",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setFeatured",
+    "inputs": [
+      {
+        "name": "linkId",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "featured",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "setPlatformFee",
     "inputs": [
       {
@@ -490,6 +588,32 @@ export const CONTRACT_ABI = [
     "stateMutability": "view"
   },
   {
+    "type": "function",
+    "name": "withdrawBoostRevenue",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "event",
+    "name": "BoostPriceUpdated",
+    "inputs": [
+      {
+        "name": "oldPrice",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "newPrice",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
     "type": "event",
     "name": "Cancelled",
     "inputs": [
@@ -554,6 +678,43 @@ export const CONTRACT_ABI = [
   },
   {
     "type": "event",
+    "name": "ListingBoosted",
+    "inputs": [
+      {
+        "name": "linkId",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      },
+      {
+        "name": "publisher",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "days_",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "cost",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "boostedUntil",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "ListingCompleted",
     "inputs": [
       {
@@ -598,6 +759,25 @@ export const CONTRACT_ABI = [
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ListingFeatured",
+    "inputs": [
+      {
+        "name": "linkId",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      },
+      {
+        "name": "featured",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
       }
     ],
     "anonymous": false
@@ -769,4 +949,5 @@ export const USDC_ABI = [
   { type: 'function', name: 'decimals', inputs: [], outputs: [{ name: '', type: 'uint8' }], stateMutability: 'view' },
   { type: 'function', name: 'mint', inputs: [{ name: 'to', type: 'address' }, { name: 'amount', type: 'uint256' }], outputs: [], stateMutability: 'nonpayable' },
 ]
+
 

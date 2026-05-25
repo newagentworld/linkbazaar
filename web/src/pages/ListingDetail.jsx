@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
 import { CONTRACT_ADDRESS, CONTRACT_ABI } from '../contract'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
-import AdComponent from '../components/AdComponent'
 
 const CLAIM_STATUS = ['Pending', 'Confirmed', 'Settled', 'Cancelled']
 const STATUS_COLORS = {
@@ -191,6 +190,8 @@ export default function ListingDetail() {
   const settledCount = listing[7]
   const cancelledCount = listing[8]
   const completed = listing[9]
+  const boostedUntil = listing[10] || 0n
+  const isBoosted = boostedUntil > 0n && BigInt(Math.floor(Date.now() / 1000)) < boostedUntil
   const isFull = claimedCount >= maxClaims
   const isPublisher = address?.toLowerCase() === creator?.toLowerCase()
   const claimStatus = myClaim ? Number(myClaim.data[2]) : null
@@ -208,6 +209,7 @@ export default function ListingDetail() {
         {/* 标题 */}
         <h1 style={{ fontSize: 22, fontWeight: 700, margin: '0 0 4px' }}>{title}</h1>
         {completed && <span style={{ color: '#10b981', fontSize: 14, fontWeight: 600 }}>✅ 已完成</span>}
+        {isBoosted && <span style={{ marginLeft: 8, color: '#3b82f6', fontSize: 12, fontWeight: 600 }}>📌 置顶</span>}
 
         {/* 说明 */}
         {description && (
@@ -330,11 +332,6 @@ export default function ListingDetail() {
         </div>
       </div>
 
-      <div style={{ marginTop: 24 }}>
-        <AdComponent type="placeholder" />
-      </div>
-
-      {/* 确认弹窗 */}
       {confirmModal && (
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,

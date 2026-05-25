@@ -28,6 +28,8 @@ export default function Dashboard() {
   const { address, isConnected } = useAccount()
   const publicClient = usePublicClient()
   const [tab, setTab] = useState('listings')
+  const [boostModal, setBoostModal] = useState(null) // { linkId } or null
+  const [boostDays, setBoostDays] = useState(1)
   const [actionLoading, setActionLoading] = useState(null)
   const [confirmModal, setConfirmModal] = useState(null) // { claimId } or null
   const [confirmNotes, setConfirmNotes] = useState('')
@@ -269,6 +271,17 @@ export default function Dashboard() {
                   >
                     管理领取记录 {claimList.length > 0 ? `(${claimList.length})` : ''} →
                   </Link>
+                  <button
+                    onClick={() => setBoostModal(item.linkId)}
+                    style={{
+                      marginLeft: 8, padding: '6px 12px', borderRadius: 6,
+                      border: '1px solid #3b82f6', background: '#fff',
+                      color: '#3b82f6', fontSize: 13, fontWeight: 600,
+                      cursor: 'pointer', whiteSpace: 'nowrap',
+                    }}
+                  >
+                    📌 置顶
+                  </button>
                 </div>
               </div>
             )
@@ -437,6 +450,71 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+
+      {/* 置顶弹窗 */}
+      {boostModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.5)', display: 'flex',
+          justifyContent: 'center', alignItems: 'center', zIndex: 1000,
+        }} onClick={() => setBoostModal(null)}>
+          <div style={{
+            background: '#fff', borderRadius: 12, padding: 24,
+            maxWidth: 380, width: '90%',
+          }} onClick={e => e.stopPropagation()}>
+            <h3 style={{ margin: '0 0 8px', fontSize: 18 }}>📌 置顶链接</h3>
+            <p style={{ fontSize: 13, color: '#64748b', marginBottom: 16 }}>
+              标识: {boostModal}<br />
+              置顶后链接在市场中优先展示，按天计费。
+            </p>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ fontSize: 14, color: '#475569', fontWeight: 600, marginBottom: 6, display: 'block' }}>
+                置顶天数
+              </label>
+              <input
+                type="number" min={1} max={365} value={boostDays}
+                onChange={e => setBoostDays(Math.max(1, Math.min(365, parseInt(e.target.value) || 1)))}
+                style={{
+                  width: '100%', padding: 10, borderRadius: 8,
+                  border: '1px solid #e2e8f0', fontSize: 14, outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button onClick={() => setBoostModal(null)}
+                style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+                取消
+              </button>
+              <button onClick={async () => {
+                setActionLoading('boost')
+                try {
+                  const { writeContractAsync: wc } = await import('wagmi')
+                } catch(e) {}
+                try {
+                  await writeContractAsync({
+                    address: CONTRACT_ADDRESS,
+                    abi: CONTRACT_ABI,
+                    functionName: 'boostListing',
+                    args: [boostModal, BigInt(boostDays)],
+                  })
+                  setBoostModal(null)
+                } catch (e) {
+                  alert('置顶失败: ' + (e.shortMessage || e.message))
+                }
+                setActionLoading(null)
+              }} disabled={actionLoading === 'boost'}
+                style={{
+                  padding: '8px 18px', borderRadius: 8, border: 'none',
+                  background: '#3b82f6', color: '#fff', fontSize: 14, fontWeight: 600,
+                  cursor: 'pointer', opacity: actionLoading === 'boost' ? 0.6 : 1,
+                }}>
+                {actionLoading === 'boost' ? '处理中...' : '确认置顶'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -475,7 +553,6 @@ function Pagination({ current, total, pageSize, onChange }) {
     </div>
   )
 }
-
 function TabBtn({ active, onClick, children }) {
   return (
     <button

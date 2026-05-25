@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
 import { CONTRACT_ADDRESS, CONTRACT_ABI } from '../contract'
-import AdComponent from '../components/AdComponent'
 
 // 计算发布者的信誉数据（字段索引：title 在 [1]）
 function calcPublisherReputation(listingsData) {
@@ -117,6 +116,26 @@ export default function Home() {
   const publisherRep = useMemo(() => calcPublisherReputation(listingsData), [listingsData])
   const listings = (listingsData || []).filter(item => item.data)
 
+  // 排序：推荐 → 置顶 → 返利高→低
+  const sortedListings = useMemo(() => {
+    const now = BigInt(Math.floor(Date.now() / 1000))
+    return [...listings].sort((a, b) => {
+      const aFeatured = a.data[11]
+      const bFeatured = b.data[11]
+      const aBoost = a.data[10] ? (BigInt(a.data[10]) > now) : false
+      const bBoost = b.data[10] ? (BigInt(b.data[10]) > now) : false
+
+      // 推荐 > 置顶 > 普通
+      if (aFeatured && !bFeatured) return -1
+      if (!aFeatured && bFeatured) return 1
+      if (aBoost && !bBoost) return -1
+      if (!aBoost && bBoost) return 1
+
+      // 同级别按返利降序
+      return a.data[4] > b.data[4] ? -1 : a.data[4] < b.data[4] ? 1 : 0
+    })
+  }, [listings])
+
   const { writeContractAsync: writeClaim } = useWriteContract()
 
   const handleClaim = async (linkId) => {
@@ -172,57 +191,10 @@ export default function Home() {
 
       {isLoading && <p style={{ color: '#94a3b8' }}>加载中...</p>}
 
-      {/* 置顶广告位 / 推荐项目 */}
-      {!search && listings.length > 0 && (
-        <div style={{ marginBottom: 24 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-            <span style={{ fontSize: 16 }}>🔥</span>
-            <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>置顶推荐</h2>
-            <span style={{ fontSize: 11, color: '#94a3b8', background: '#f1f5f9', padding: '2px 6px', borderRadius: 4 }}>AD</span>
-          </div>
-          <div style={{ 
-            background: 'linear-gradient(135deg, #eff6ff 0%, #ffffff 100%)',
-            borderRadius: 12, border: '2px solid #3b82f6', padding: 16,
-            boxShadow: '0 4px 12px rgba(59, 130, 246, 0.1)',
-            position: 'relative', overflow: 'hidden'
-          }}>
-            {/* 这里的第一个 listing 仅作为示例展示置顶效果 */}
-            {(() => {
-              const item = listings[0] // 实际应用中会从后端获取付费置顶的项目
-              const d = item.data
-              const creator = d[0]
-              const title = d[1] || '(无标题)'
-              const extraBonus = d[4]
-              
-              return (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: 17, color: '#1e40af', marginBottom: 4 }}>{title}</div>
-                    <div style={{ fontSize: 13, color: '#64748b' }}>
-                      🔥 高额返利: <span style={{ color: '#2563eb', fontWeight: 700 }}>{formatExtraBonus(extraBonus)} USDC</span>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => navigate(`/listing/${encodeURIComponent(item.linkId)}`)}
-                    style={{
-                      padding: '10px 20px', borderRadius: 8, border: 'none',
-                      background: '#3b82f6', color: '#fff', fontWeight: 700, fontSize: 14,
-                      cursor: 'pointer', boxShadow: '0 2px 4px rgba(59, 130, 246, 0.3)'
-                    }}
-                  >
-                    立即查看
-                  </button>
-                </div>
-              )
-            })()}
-          </div>
-        </div>
-      )}
-
-      <AdComponent type="placeholder" />
+      {/* 置顶推荐链接 */}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {listings
+        {sortedListings
           .filter(l => !search || (l.data[1] || '').toLowerCase().includes(search.toLowerCase()))
           .map((item, i) => {
             const d = item.data
@@ -247,9 +219,21 @@ export default function Home() {
               <div key={i} style={{
                 background: '#fff',
                 borderRadius: 10,
-                border: '1px solid #e2e8f0',
+                border: d[11] ? '2px solid #f59e0b' : '1px solid #e2e8f0',
                 padding: 16,
+                position: 'relative',
               }}>
+                {/* 推荐/置顶标签 */}
+                {d[11] && <div style={{
+                  position: 'absolute', top: -1, right: 16,
+                  background: '#f59e0b', color: '#fff', fontSize: 11,
+                  fontWeight: 700, padding: '3px 10px', borderRadius: '0 0 6px 6px',
+                }}>⭐ 平台推荐</div>}
+                {!d[11] && d[10] && BigInt(d[10]) > BigInt(Math.floor(Date.now() / 1000)) && <div style={{
+                  position: 'absolute', top: -1, right: 16,
+                  background: '#3b82f6', color: '#fff', fontSize: 11,
+                  fontWeight: 700, padding: '3px 10px', borderRadius: '0 0 6px 6px',
+                }}>📌 置顶</div>}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <div style={{ flex: 1, overflow: 'hidden' }}>
                     <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 4 }}>
