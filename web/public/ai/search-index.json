@@ -1,8 +1,11 @@
 {
   "_notes": "Inverted search index. Each keyword maps to linkIds that contain it. Download once, search locally.",
-  "generatedAt": "2026-05-25T12:22:38.204Z",
-  "listingCount": 2,
+  "generatedAt": "2026-05-25T12:28:05.114Z",
+  "listingCount": 12,
   "index": {
+    "2680": [
+      "game-server-01"
+    ],
     "ai": [
       "ai-token-01"
     ],
@@ -26,15 +29,42 @@
     ],
     "bonus": [
       "ai-token-01",
-      "cloud-gpu-01"
+      "cloud-gpu-01",
+      "vps-japan-01",
+      "hk-vps-01",
+      "cdn-traffic-01",
+      "ssl-cert-01",
+      "ai-image-01",
+      "cloud-db-01",
+      "game-server-01"
     ],
     "available": [
       "ai-token-01",
-      "cloud-gpu-01"
+      "cloud-gpu-01",
+      "vps-japan-01",
+      "hk-vps-01",
+      "domain-com-01",
+      "cdn-traffic-01",
+      "ssl-cert-01",
+      "ai-image-01",
+      "cloud-db-01",
+      "ddos-protect-01",
+      "api-proxy-01",
+      "game-server-01"
     ],
     "open": [
       "ai-token-01",
-      "cloud-gpu-01"
+      "cloud-gpu-01",
+      "vps-japan-01",
+      "hk-vps-01",
+      "domain-com-01",
+      "cdn-traffic-01",
+      "ssl-cert-01",
+      "ai-image-01",
+      "cloud-db-01",
+      "ddos-protect-01",
+      "api-proxy-01",
+      "game-server-01"
     ],
     "gpu云服务器首月特惠": [
       "cloud-gpu-01"
@@ -50,6 +80,213 @@
     ],
     "cloud-gpu-01": [
       "cloud-gpu-01"
+    ],
+    "日本vps": [
+      "vps-japan-01"
+    ],
+    "年付5折": [
+      "vps-japan-01"
+    ],
+    "东京机房": [
+      "vps-japan-01"
+    ],
+    "1核1g": [
+      "vps-japan-01"
+    ],
+    "不限流量": [
+      "vps-japan-01"
+    ],
+    "年付仅需99元": [
+      "vps-japan-01"
+    ],
+    "vps-japan-01": [
+      "vps-japan-01"
+    ],
+    "香港vps": [
+      "hk-vps-01"
+    ],
+    "月付7折": [
+      "hk-vps-01"
+    ],
+    "cn2": [
+      "hk-vps-01"
+    ],
+    "gia线路": [
+      "hk-vps-01"
+    ],
+    "50m带宽": [
+      "hk-vps-01"
+    ],
+    "免备案": [
+      "hk-vps-01"
+    ],
+    "hk-vps-01": [
+      "hk-vps-01"
+    ],
+    "com域名": [
+      "domain-com-01"
+    ],
+    "首年免费": [
+      "domain-com-01"
+    ],
+    "新用户注册": [
+      "domain-com-01"
+    ],
+    "com域名首年0元": [
+      "domain-com-01"
+    ],
+    "续费正常": [
+      "domain-com-01"
+    ],
+    "domain-com-01": [
+      "domain-com-01"
+    ],
+    "cdn流量包": [
+      "cdn-traffic-01"
+    ],
+    "买一送一": [
+      "cdn-traffic-01"
+    ],
+    "全站加速": [
+      "cdn-traffic-01"
+    ],
+    "100gb起购": [
+      "cdn-traffic-01"
+    ],
+    "买一送一限时": [
+      "cdn-traffic-01"
+    ],
+    "cdn-traffic-01": [
+      "cdn-traffic-01"
+    ],
+    "ssl证书": [
+      "ssl-cert-01"
+    ],
+    "企业版5折": [
+      "ssl-cert-01"
+    ],
+    "ov": [
+      "ssl-cert-01"
+    ],
+    "ev证书": [
+      "ssl-cert-01"
+    ],
+    "支持通配符": [
+      "ssl-cert-01"
+    ],
+    "即时签发": [
+      "ssl-cert-01"
+    ],
+    "ssl-cert-01": [
+      "ssl-cert-01"
+    ],
+    "ai绘图": [
+      "ai-image-01"
+    ],
+    "月卡5折": [
+      "ai-image-01"
+    ],
+    "stable": [
+      "ai-image-01"
+    ],
+    "diffusion": [
+      "ai-image-01"
+    ],
+    "midjourney": [
+      "ai-image-01"
+    ],
+    "代理服务": [
+      "ai-image-01"
+    ],
+    "月卡优惠": [
+      "ai-image-01"
+    ],
+    "ai-image-01": [
+      "ai-image-01"
+    ],
+    "云数据库": [
+      "cloud-db-01"
+    ],
+    "首月1折": [
+      "cloud-db-01"
+    ],
+    "mysql": [
+      "cloud-db-01"
+    ],
+    "postgresql": [
+      "cloud-db-01"
+    ],
+    "2核4g": [
+      "cloud-db-01"
+    ],
+    "首月仅需5元": [
+      "cloud-db-01"
+    ],
+    "cloud-db-01": [
+      "cloud-db-01"
+    ],
+    "ddos高防": [
+      "ddos-protect-01"
+    ],
+    "免费试用": [
+      "ddos-protect-01"
+    ],
+    "100g防护": [
+      "ddos-protect-01"
+    ],
+    "免费体验7天": [
+      "ddos-protect-01"
+    ],
+    "无需信用卡": [
+      "ddos-protect-01"
+    ],
+    "ddos-protect-01": [
+      "ddos-protect-01"
+    ],
+    "api代理": [
+      "api-proxy-01"
+    ],
+    "500万次免费": [
+      "api-proxy-01"
+    ],
+    "http": [
+      "api-proxy-01"
+    ],
+    "socks5": [
+      "api-proxy-01"
+    ],
+    "代理": [
+      "api-proxy-01"
+    ],
+    "月付套餐": [
+      "api-proxy-01"
+    ],
+    "新用户送500万次": [
+      "api-proxy-01"
+    ],
+    "api-proxy-01": [
+      "api-proxy-01"
+    ],
+    "游戏服务器": [
+      "game-server-01"
+    ],
+    "首月半价": [
+      "game-server-01"
+    ],
+    "高性能游戏服务器": [
+      "game-server-01"
+    ],
+    "e5": [
+      "game-server-01"
+    ],
+    "32g": [
+      "game-server-01"
+    ],
+    "100m": [
+      "game-server-01"
+    ],
+    "game-server-01": [
+      "game-server-01"
     ]
   }
 }
