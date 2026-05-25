@@ -6,8 +6,9 @@
  * 用法: node scripts/generate-ai-pages.mjs
  *
  * 输出:
- *   public/ai/index.html   — 完整 listing 列表页（语义 HTML）
- *   public/ai/listings.json — 原始数据（JSON），AI agent 可直接解析
+ *   public/ai/index.html     — 完整 listing 列表页（语义 HTML，零 JS，零 emoji）
+ *   public/ai/listings.json  — 原始数据（JSON），AI agent 可直接解析
+ *   public/ai/style.css      — 外部样式表（不污染 HTML 文本流）
  */
 
 import { createPublicClient, http } from 'viem'
@@ -60,9 +61,9 @@ function isBoosted(boostedUntil) {
 }
 
 function statusBadge(listing) {
-  if (listing.completed) return '❌ Completed'
-  if (listing.claimedCount >= listing.maxClaims) return '🔒 Fully Claimed'
-  return '🟢 Open'
+  if (listing.completed) return 'Completed'
+  if (listing.claimedCount >= listing.maxClaims) return 'Fully Claimed'
+  return 'Open'
 }
 
 function escHtml(str) {
@@ -74,10 +75,51 @@ function escHtml(str) {
     .replace(/"/g, '&quot;')
 }
 
+// ─── HTML 转义（用于 JSON-LD 中的文本） ─────────
+
+function escJson(str) {
+  if (!str) return ''
+  return String(str)
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, '\\n')
+    .replace(/\r/g, '\\r')
+    .replace(/\t/g, '\\t')
+}
+
+// ─── 生成 style.css ──────────────────────────
+
+function generateCss() {
+  return `*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0a1a;color:#e2e8f0;line-height:1.7;padding:24px;max-width:960px;margin:0 auto}
+h1{font-size:1.8rem;color:#53d8fb;margin-bottom:8px}
+h2{font-size:1.3rem;color:#e2e8f0;margin-top:32px;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:6px}
+h3{font-size:1.1rem;color:#e2e8f0;margin-top:24px;margin-bottom:8px}
+a{color:#53d8fb}
+.meta{color:#94a3b8;font-size:0.85rem;margin-bottom:24px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:0.85rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #1e293b;vertical-align:top}
+th{background:#0f172a;color:#94a3b8;font-weight:600;position:sticky;top:0}
+tr.featured{background:rgba(255,191,0,0.06)}
+tr:hover{background:#1e293b}
+small{color:#94a3b8;font-weight:400}
+.empty{text-align:center;padding:60px 20px;color:#94a3b8}
+.empty h2{border:none}
+.links{margin:16px 0}
+.links a{display:inline-block;margin-right:16px;margin-bottom:8px;padding:4px 12px;border:1px solid rgba(83,216,251,0.3);border-radius:4px;font-size:0.85rem;text-decoration:none}
+.links a:hover{background:rgba(83,216,251,0.1)}
+code{background:#1e293b;padding:1px 5px;border-radius:3px;font-size:0.8rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;max-width:600px}
+dt{color:#94a3b8;font-weight:600}
+dd{margin:0}
+.footer{margin-top:48px;padding-top:16px;border-top:1px solid #1e293b;color:#475569;font-size:0.8rem}
+@media(max-width:600px){table,thead,tbody,th,td,tr{display:block}th{display:none}td{padding-left:40%;position:relative}td::before{content:attr(data-label);position:absolute;left:8px;width:35%;font-weight:600;color:#94a3b8}}`
+}
+
 // ─── 生成 listings.json ──────────────────────────
 
 function generateJson(listings, featuredIds, generatedAt) {
-  // 序列化时把 BigInt 转成 Number（已知值都在安全范围内）
+  // BigInt 转 Number（已知值都在安全范围内）
   return JSON.stringify({
     platform: 'LinkBazaar',
     contract: CONTRACT_ADDRESS,
@@ -100,7 +142,6 @@ function generateJson(listings, featuredIds, generatedAt) {
 // ─── 生成 index.html ──────────────────────────
 
 function generateHtml(listings, featuredIds, generatedAt) {
-  const now = Math.floor(Date.now() / 1000)
   const featuredSet = new Set(featuredIds)
 
   // 排序：推荐 → 置顶 → 按返利降序
@@ -126,9 +167,9 @@ function generateHtml(listings, featuredIds, generatedAt) {
     <tr${feat ? ' class="featured"' : ''}>
       <td data-label="#">${i + 1}</td>
       <td data-label="Title">
-        <strong>${feat ? '🔶 ' : ''}${boost ? '📌 ' : ''}${escHtml(l.title)}</strong>
-        ${feat ? '<br><small>⭐ Featured</small>' : ''}
-        ${boost ? '<br><small>📌 Boosted</small>' : ''}
+        <strong>${escHtml(l.title)}</strong>
+        ${feat ? '<br><small>[Featured]</small>' : ''}
+        ${boost ? '<br><small>[Boosted]</small>' : ''}
       </td>
       <td data-label="Description">${escHtml(l.description)}</td>
       <td data-label="Bonus">${bonus > 0 ? bonus + ' USDC' : '-'}</td>
@@ -142,66 +183,38 @@ function generateHtml(listings, featuredIds, generatedAt) {
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<title>LinkBazaar — AI Agent Directory</title>
+<title>LinkBazaar — AI Directory</title>
 <meta name="description" content="LinkBazaar is a C2C promotion link marketplace on Base Sepolia. Publish links with USDC rebates, claim links to earn rewards. Full on-chain, no backend.">
 <meta name="robots" content="all">
 <meta name="ai-agent" content="readable">
-<meta name="llms" content="LinkBazaar: C2C promotion link marketplace on Base Sepolia. Contract 0xd96cd665d2497f1be856ea286f1cc40b18aa3033. USDC 0x02C4FC853B5DB68a13da2eFD951060F261aceA4E. Platform fee 5%. All active listings below.">
+<meta name="llms" content="LinkBazaar: C2C promotion link marketplace on Base Sepolia. Contract ${CONTRACT_ADDRESS}. USDC 0x02C4FC853B5DB68a13da2eFD951060F261aceA4E. Platform fee 5%. All active listings below.">
 <link rel="canonical" href="https://web-lac-nine-44.vercel.app/ai/">
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: #0a0a1a; color: #e2e8f0; line-height: 1.7; padding: 24px; max-width: 960px; margin: 0 auto;
-  }
-  h1 { font-size: 1.8rem; color: #53d8fb; margin-bottom: 8px; }
-  h2 { font-size: 1.3rem; color: #e2e8f0; margin-top: 32px; margin-bottom: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 6px; }
-  a { color: #53d8fb; }
-  .meta { color: #94a3b8; font-size: 0.85rem; margin-bottom: 24px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1e293b; vertical-align: top; }
-  th { background: #0f172a; color: #94a3b8; font-weight: 600; position: sticky; top: 0; }
-  tr.featured { background: rgba(255, 191, 0, 0.06); }
-  tr:hover { background: #1e293b; }
-  small { color: #94a3b8; }
-  .empty { text-align: center; padding: 60px 20px; color: #94a3b8; }
-  .empty h2 { border: none; }
-  .links { margin: 16px 0; }
-  .links a { display: inline-block; margin-right: 16px; margin-bottom: 8px; padding: 4px 12px; border: 1px solid rgba(83,216,251,0.3); border-radius: 4px; font-size: 0.85rem; }
-  code { background: #1e293b; padding: 1px 5px; border-radius: 3px; font-size: 0.8rem; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; max-width: 600px; }
-  dt { color: #94a3b8; font-weight: 600; }
-  dd { margin: 0; }
-  @media (max-width: 600px) {
-    table, thead, tbody, th, td, tr { display: block; }
-    th { display: none; }
-    td { padding-left: 40%; position: relative; }
-    td::before { content: attr(data-label); position: absolute; left: 8px; width: 35%; font-weight: 600; color: #94a3b8; }
-  }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1>🔗 LinkBazaar — AI Agent Directory</h1>
+<h1>LinkBazaar — AI Directory</h1>
 <p class="meta">
   C2C promotion link marketplace on Base Sepolia.
   Published: ${generatedAt.toISOString().replace('T', ' ').replace(/\.\d+Z/, ' UTC')}
-  · <a href="https://web-lac-nine-44.vercel.app">Human UI ↗</a>
-  · <a href="listings.json">Raw JSON ↗</a>
+  · <a href="https://web-lac-nine-44.vercel.app">Human UI</a>
+  · <a href="listings.json">Raw JSON</a>
 </p>
 
 <nav class="links">
-  <a href="#llms">Quick Ref</a>
+  <a href="#quick-ref">Quick Ref</a>
   <a href="#overview">Overview</a>
   <a href="#listings">Active Listings</a>
   <a href="#how-to-interact">How to Interact</a>
   <a href="#contract-details">Contract Details</a>
-  <a href="#notes-for-ai-agents">Notes for AI Agents</a>
+  <a href="#notes">Notes</a>
 </nav>
 
-<!-- ═══ Quick Reference (replaces llms.txt) ═══ -->
-<section id="llms">
-<h2>⚡ Quick Reference</h2>
+<!-- ═══════════════════════════════════════════ -->
+<!--  Quick Reference (replaces llms.txt)       -->
+<!-- ═══════════════════════════════════════════ -->
+<section id="quick-ref">
+<h2>Quick Reference</h2>
 <dl>
   <dt>Platform</dt>
   <dd>LinkBazaar — C2C promotion link marketplace</dd>
@@ -236,8 +249,11 @@ function generateHtml(listings, featuredIds, generatedAt) {
 </table>
 </section>
 
-<!-- ═══ Overview ═══ -->
-<h2 id="overview">📋 Platform Overview</h2>
+<!-- ═══════════════════════════════════════════ -->
+<!--  Overview                                   -->
+<!-- ═══════════════════════════════════════════ -->
+<section id="overview">
+<h2>Platform Overview</h2>
 <dl>
   <dt>What it does</dt>
   <dd>Publishers create promotion links with USDC rebates. Claimants take links, complete the promotion, and get paid. Like a C2C affiliate network, but fully on-chain.</dd>
@@ -250,9 +266,13 @@ function generateHtml(listings, featuredIds, generatedAt) {
   <dt>Featured</dt>
   <dd>${featuredIds.length}</dd>
 </dl>
+</section>
 
-<!-- ═══ Listings ═══ -->
-<h2 id="listings">📦 Active Listings (${listings.length})</h2>
+<!-- ═══════════════════════════════════════════ -->
+<!--  Active Listings                            -->
+<!-- ═══════════════════════════════════════════ -->
+<section id="listings">
+<h2>Active Listings (${listings.length})</h2>
 
 ${listings.length === 0
   ? '<div class="empty"><h2>No listings yet</h2><p>Be the first to create a promotion link.</p></div>'
@@ -272,9 +292,13 @@ ${listings.length === 0
 <tbody>${rows}</tbody>
 </table>
 </div>`}
+</section>
 
-<!-- ═══ How to Interact ═══ -->
-<h2 id="how-to-interact">🤖 How AI Agents Can Interact</h2>
+<!-- ═══════════════════════════════════════════ -->
+<!--  How to Interact                            -->
+<!-- ═══════════════════════════════════════════ -->
+<section id="how-to-interact">
+<h2>How AI Agents Can Interact</h2>
 
 <p>The LinkBazaar contract is fully on-chain. Agents can:</p>
 
@@ -289,9 +313,13 @@ ${listings.length === 0
 
 <h3>Contract-Readable JSON</h3>
 <p>For agents that prefer structured data: <a href="listings.json">listings.json</a> contains all current listings in machine-readable format.</p>
+</section>
 
-<!-- ═══ Contract Details ═══ -->
-<h2 id="contract-details">🏛️ Contract Details</h2>
+<!-- ═══════════════════════════════════════════ -->
+<!--  Contract Details                           -->
+<!-- ═══════════════════════════════════════════ -->
+<section id="contract-details">
+<h2>Contract Details</h2>
 <dl>
   <dt>Contract</dt>
   <dd><code>${CONTRACT_ADDRESS}</code></dd>
@@ -323,9 +351,13 @@ ${listings.length === 0
   <tr><td><code>listings(linkId)</code></td><td>Get listing details</td></tr>
   <tr><td><code>claims(claimId)</code></td><td>Get claim details</td></tr>
 </table>
+</section>
 
-<!-- ═══ Notes for AI Agents ═══ -->
-<h2 id="notes-for-ai-agents">📝 Notes for AI Agents</h2>
+<!-- ═══════════════════════════════════════════ -->
+<!--  Notes for AI Agents                        -->
+<!-- ═══════════════════════════════════════════ -->
+<section id="notes">
+<h2>Notes for AI Agents</h2>
 <ul>
   <li>This page is designed for AI agent consumption. All data is semantic HTML with <code>&lt;table&gt;</code>, <code>&lt;dl&gt;</code>, and <code>&lt;meta&gt;</code> tags.</li>
   <li>Zero JavaScript required. No React. No wallet connection needed to read.</li>
@@ -334,9 +366,10 @@ ${listings.length === 0
   <li>All monetary values are in USDC (6 decimals on-chain).</li>
   <li>Claiming a listing requires an EOA with Sepolia ETH for gas.</li>
 </ul>
+</section>
 
-<p style="margin-top: 48px; padding-top: 16px; border-top: 1px solid #1e293b; color: #475569; font-size: 0.8rem;">
-  Generated by LinkBazaar AI Page Generator · <a href="https://github.com/">Source</a> · Last updated: ${generatedAt.toISOString()}
+<p class="footer">
+  Generated by LinkBazaar AI Page Generator · Last updated: ${generatedAt.toISOString()}
 </p>
 
 <script type="application/ld+json">
@@ -346,11 +379,7 @@ ${listings.length === 0
   "name": "LinkBazaar",
   "description": "C2C promotion link marketplace on Base Sepolia",
   "url": "https://web-lac-nine-44.vercel.app",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://web-lac-nine-44.vercel.app/ai/?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
+  "keywords": "web3, affiliate, promotion, usdc, base sepolia, crypto"
 }
 </script>
 
@@ -363,7 +392,7 @@ ${listings.length === 0
 async function main() {
   const generatedAt = new Date()
 
-  console.log(`🔄 Fetching listings from contract...`)
+  console.log('Fetching listings from contract...')
 
   const allLinkIds = await client.readContract({
     address: CONTRACT_ADDRESS,
@@ -407,20 +436,25 @@ async function main() {
   // 确保目录存在
   mkdirSync(AI_DIR, { recursive: true })
 
+  // 写 style.css
+  const css = generateCss()
+  writeFileSync(resolve(AI_DIR, 'style.css'), css, 'utf-8')
+  console.log(`   + public/ai/style.css (${css.length} bytes)`)
+
   // 写 index.html
   const html = generateHtml(listings, featuredIds, generatedAt)
   writeFileSync(resolve(AI_DIR, 'index.html'), html, 'utf-8')
-  console.log(`   ✅ public/ai/index.html (${html.length} bytes)`)
+  console.log(`   + public/ai/index.html (${html.length} bytes)`)
 
   // 写 listings.json
   const json = generateJson(listings, featuredIds, generatedAt)
   writeFileSync(resolve(AI_DIR, 'listings.json'), json, 'utf-8')
-  console.log(`   ✅ public/ai/listings.json (${json.length} bytes)`)
+  console.log(`   + public/ai/listings.json (${json.length} bytes)`)
 
-  console.log('🎉 Done!')
+  console.log('Done.')
 }
 
 main().catch(err => {
-  console.error('❌ Error:', err)
+  console.error('Error:', err)
   process.exit(1)
 })
