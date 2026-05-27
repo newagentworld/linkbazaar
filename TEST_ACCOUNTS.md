@@ -1,60 +1,40 @@
 # LinkBazaar 测试账户
 
 ## 钱包1 — 部署者 & 发布者
+
 | 项目 | 值 |
 |------|-----|
 | 地址 | `0xC353E9E67fbb0473AA9957896A939F5ca556b725` |
 | 网络 | Base Sepolia |
-| ETH 余额 | ~0.094 ETH |
-| 角色 | 合约部署者、链接发布者 |
+| 角色 | 合约部署者、链接发布者、后端登录测试 |
 
-## 钱包2 — 用户测试钱包
+## 钱包2 — 领取者测试钱包
+
 | 项目 | 值 |
 |------|-----|
 | 地址 | `0xFF091F1cC00A4f76FD5D2Ab429F86e8733fE185E` |
 | 网络 | Base Sepolia |
-| ETH 余额 | 0 ETH（需转入） |
-| USDC 余额 | 0 Mock USDC（需 mint） |
 | 角色 | 链接领取者 |
 
 ---
 
-## 常用命令
+## 用途说明
 
-### 查询余额
-```bash
-# ETH
-cast balance 0xC353E9E67fbb0473AA9957896A939F5ca556b725 \
-  --rpc-url https://sepolia.base.org
+- **钱包1** 用于：
+  - 部署 `LinkBazaarPayment.sol` 资金托管合约
+  - 通过 SIWE（Sign-In with Ethereum）登录后端
+  - 在测试网上发布和结算 offer
 
-# Mock USDC
-cast call 0x02C4FC853B5DB68a13da2eFD951060F261aceA4E \
-  "balanceOf(address)(uint256)" \
-  0xC353E9E67fbb0473AA9957896A939F5ca556b725 \
-  --rpc-url https://sepolia.base.org
-```
+- **钱包2** 用于：
+  - 登录后端并认领（claim）offer
+  - 测试完整的发布→认领→确认→结算流程
 
-### Mint Mock USDC
-```bash
-cast send 0x02C4FC853B5DB68a13da2eFD951060F261aceA4E \
-  "mint(address,uint256)" \
-  <收款地址> <金额_含6位小数> \
-  --rpc-url https://sepolia.base.org \
-  --private-key $PRIVATE_KEY
-```
+> ⚠️ 当前合约尚未部署到主网。所有测试在 **Base Sepolia** 测试网上进行。
 
-### 转账 ETH
-```bash
-cast send <收款地址> \
-  --value <wei金额> \
-  --rpc-url https://sepolia.base.org \
-  --private-key $PRIVATE_KEY
-```
+## 相关合约地址
 
----
-
-## 便捷脚注
-- 将钱包1私钥设为环境变量可简化操作：
-  ```bash
-  export PRIVATE_KEY=362e31cd4361198bbedf64ca904f8464c58cf0ba9875dd1a663bab8046c1cf01
-  ```
+| 合约 | 网络 | 地址 |
+|------|------|------|
+| LinkBazaar v12（旧，已弃用） | Base Sepolia | `0x5a2527245613407088BC8bb1AAe0C080426F7074` |
+| USDC（Mock） | Base Sepolia | `0x02C4FC853B5DB68a13da2eFD951060F261aceA4E` |
+| USDC（主网） | Base 主网 | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |

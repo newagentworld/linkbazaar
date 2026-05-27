@@ -38,7 +38,7 @@ export const CONTRACTS = {
     USDC: '0x02C4FC853B5DB68a13da2eFD951060F261aceA4E',
   },
   mainnet: {
-    LinkBazaar: '', // ← 部署主网后填入
+    LinkBazaar: '', // 待部署
     USDC: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
   }
 }
@@ -51,4 +51,4 @@ export const CONTRACT_ADDRESS = CONTRACTS[current].LinkBazaar
 export const USDC_ADDRESS = CONTRACTS[current].USDC
 export const EXPLORER_URL = CHAIN_CONFIG[current].explorer
 
-console.log(`[LinkBazaar] 环境: ${current} | 合约: ${CONTRACT_ADDRESS || '未部署'} | USDC: ${USDC_ADDRESS}`)
+console.log(`[LinkBazaar] env: ${current} | contract: ${CONTRACT_ADDRESS || 'undeployed'} | USDC: ${USDC_ADDRESS}`)
