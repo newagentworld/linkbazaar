@@ -198,7 +198,16 @@
     "page_prev": "Anterior",
     "page_next": "Siguiente",
     "page_of": "Página {current} / {total}",
-    "listing_id": "#{id} — {linkId}"
+    "listing_id": "#{id} — {linkId}",
+    "timeout": "Tiempo",
+    "timeout_modal_title": "Establecer tiempo límite",
+    "timeout_modal_id": "ID",
+    "timeout_modal_desc": "El reclamante debe confirmar dentro de este tiempo, o puedes expirar el reclamo. 0 = ilimitado.",
+    "timeout_days": "Días (máx 30)",
+    "timeout_hint": "Poner 0 para eliminar límite",
+    "timeout_confirm": "Confirmar",
+    "timeout_processing": "Procesando...",
+    "timeout_failed": "Error al establecer tiempo"
   },
   "claims_page": {
     "title": "Historial de reclamos",

@@ -202,7 +202,16 @@
     "page_prev": "上一页",
     "page_next": "下一页",
     "page_of": "第 {current} / {total} 页",
-    "listing_id": "#{id} — {linkId}"
+    "listing_id": "#{id} — {linkId}",
+    "timeout": "超时",
+    "timeout_modal_title": "设置领取超时",
+    "timeout_modal_id": "标识",
+    "timeout_modal_desc": "领取者在此时间内未确认成交，超时后你可手动释放名额。0=不限时。",
+    "timeout_days": "超时天数（最大30天）",
+    "timeout_hint": "设为0清除超时限制",
+    "timeout_confirm": "确认设置",
+    "timeout_processing": "处理中...",
+    "timeout_failed": "设置超时失败"
   },
   "claims_page": {
     "title": "领取记录",

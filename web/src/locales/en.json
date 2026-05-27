@@ -198,7 +198,16 @@
     "page_prev": "Previous",
     "page_next": "Next",
     "page_of": "Page {current} / {total}",
-    "listing_id": "#{id} — {linkId}"
+    "listing_id": "#{id} — {linkId}",
+    "timeout": "Timeout",
+    "timeout_modal_title": "Set Claim Timeout",
+    "timeout_modal_id": "ID",
+    "timeout_modal_desc": "Claimants must confirm within this time, or you can expire the claim. 0 = unlimited.",
+    "timeout_days": "Timeout Days (max 30)",
+    "timeout_hint": "Set to 0 to remove timeout limit",
+    "timeout_confirm": "Confirm",
+    "timeout_processing": "Processing...",
+    "timeout_failed": "Set timeout failed"
   },
   "claims_page": {
     "title": "Claim Records",

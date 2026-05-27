@@ -198,7 +198,16 @@
     "page_prev": "السابق",
     "page_next": "التالي",
     "page_of": "الصفحة {current} / {total}",
-    "listing_id": "#{id} — {linkId}"
+    "listing_id": "#{id} — {linkId}",
+    "timeout": "مهلة",
+    "timeout_modal_title": "تعيين مهلة",
+    "timeout_modal_id": "المعرف",
+    "timeout_modal_desc": "يجب على المطالب التأكيد خلال هذه المهلة، وإلا يمكنك إنهاء المطالبة. 0 = غير محدود.",
+    "timeout_days": "أيام (الحد الأقصى 30)",
+    "timeout_hint": "اضبط على 0 لإزالة الحد",
+    "timeout_confirm": "تأكيد",
+    "timeout_processing": "جارٍ المعالجة...",
+    "timeout_failed": "فشل تعيين المهلة"
   },
   "claims_page": {
     "title": "سجل الاستلامات",

@@ -198,7 +198,16 @@
     "page_prev": "Précédent",
     "page_next": "Suivant",
     "page_of": "Page {current} / {total}",
-    "listing_id": "#{id} — {linkId}"
+    "listing_id": "#{id} — {linkId}",
+    "timeout": "Délai",
+    "timeout_modal_title": "Définir un délai",
+    "timeout_modal_id": "ID",
+    "timeout_modal_desc": "Le réclamant doit confirmer dans ce délai, sinon vous pouvez expirer la réclamation. 0 = illimité.",
+    "timeout_days": "Jours (max 30)",
+    "timeout_hint": "Mettre 0 pour supprimer la limite",
+    "timeout_confirm": "Confirmer",
+    "timeout_processing": "Traitement...",
+    "timeout_failed": "Échec du délai"
   },
   "claims_page": {
     "title": "Historique des réclamations",

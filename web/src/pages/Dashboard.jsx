@@ -28,12 +28,14 @@ export default function Dashboard() {
   const { address, isConnected } = useAccount()
   const publicClient = usePublicClient()
   const [tab, setTab] = useState('listings')
-  const [boostModal, setBoostModal] = useState(null) // { linkId } or null
+  const [boostModal, setBoostModal] = useState(null) // linkId or null
   const [boostDays, setBoostDays] = useState(1)
   const [actionLoading, setActionLoading] = useState(null)
   const [confirmModal, setConfirmModal] = useState(null) // { claimId } or null
   const [confirmNotes, setConfirmNotes] = useState('')
   const [confirmContact, setConfirmContact] = useState('')
+  const [timeoutModal, setTimeoutModal] = useState(null) // linkId or null
+  const [timeoutDays, setTimeoutDays] = useState(7)
 
   const [listingsPage, setListingsPage] = useState(1)
   const [claimsPage, setClaimsPage] = useState(1)
@@ -295,6 +297,17 @@ export default function Dashboard() {
                   >
                     {d[12] ? t('dashboard.reactivate') : t('dashboard.deactivate')}
                   </button>
+                  <button
+                    onClick={() => { setTimeoutModal(item.linkId); setTimeoutDays(d[13] > 0n ? Number(d[13]) / 86400 : 7); }}
+                    style={{
+                      marginLeft: 8, padding: '6px 12px', borderRadius: 6,
+                      border: '1px solid #f59e0b', background: '#fff',
+                      color: '#f59e0b', fontSize: 13, fontWeight: 600,
+                      cursor: 'pointer', whiteSpace: 'nowrap',
+                    }}
+                  >
+                    ⏱ {t('dashboard.timeout')}
+                  </button>
                 </div>
               </div>
             )
@@ -501,9 +514,6 @@ export default function Dashboard() {
               <button onClick={async () => {
                 setActionLoading('boost')
                 try {
-                  const { writeContractAsync: wc } = await import('wagmi')
-                } catch(e) {}
-                try {
                   await writeContractAsync({
                     address: CONTRACT_ADDRESS,
                     abi: CONTRACT_ABI,
@@ -522,6 +532,69 @@ export default function Dashboard() {
                   cursor: 'pointer', opacity: actionLoading === 'boost' ? 0.6 : 1,
                 }}>
                 {actionLoading === 'boost' ? t('dashboard.boost_processing') : t('dashboard.boost_confirm')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 超时设置弹窗 */}
+      {timeoutModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.5)', display: 'flex',
+          justifyContent: 'center', alignItems: 'center', zIndex: 1000,
+        }} onClick={() => setTimeoutModal(null)}>
+          <div style={{
+            background: '#fff', borderRadius: 12, padding: 24,
+            maxWidth: 380, width: '90%',
+          }} onClick={e => e.stopPropagation()}>
+            <h3 style={{ margin: '0 0 8px', fontSize: 18 }}>⏱ {t('dashboard.timeout_modal_title')}</h3>
+            <p style={{ fontSize: 13, color: '#64748b', marginBottom: 16 }}>
+              {t('dashboard.timeout_modal_id')}: {timeoutModal}<br />
+              {t('dashboard.timeout_modal_desc')}
+            </p>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ fontSize: 14, color: '#475569', fontWeight: 600, marginBottom: 6, display: 'block' }}>
+                {t('dashboard.timeout_days')}
+              </label>
+              <input
+                type="number" min={0} max={30} value={timeoutDays}
+                onChange={e => setTimeoutDays(Math.max(0, Math.min(30, parseInt(e.target.value) || 0)))}
+                style={{
+                  width: '100%', padding: 10, borderRadius: 8,
+                  border: '1px solid #e2e8f0', fontSize: 14, outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+              <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>{t('dashboard.timeout_hint')}</p>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button onClick={() => setTimeoutModal(null)}
+                style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+                {t('dashboard.cancel_action')}
+              </button>
+              <button onClick={async () => {
+                setActionLoading('timeout')
+                try {
+                  await writeContractAsync({
+                    address: CONTRACT_ADDRESS,
+                    abi: CONTRACT_ABI,
+                    functionName: 'setClaimTimeout',
+                    args: [timeoutModal, BigInt(timeoutDays * 86400)],
+                  })
+                  setTimeoutModal(null)
+                } catch (e) {
+                  alert(t('dashboard.timeout_failed') + ': ' + (e.shortMessage || e.message))
+                }
+                setActionLoading(null)
+              }} disabled={actionLoading === 'timeout'}
+                style={{
+                  padding: '8px 18px', borderRadius: 8, border: 'none',
+                  background: '#3b82f6', color: '#fff', fontSize: 14, fontWeight: 600,
+                  cursor: 'pointer', opacity: actionLoading === 'timeout' ? 0.6 : 1,
+                }}>
+                {actionLoading === 'timeout' ? t('dashboard.timeout_processing') : t('dashboard.timeout_confirm')}
               </button>
             </div>
           </div>

@@ -198,7 +198,16 @@
     "page_prev": "Назад",
     "page_next": "Вперёд",
     "page_of": "Страница {current} / {total}",
-    "listing_id": "#{id} — {linkId}"
+    "listing_id": "#{id} — {linkId}",
+    "timeout": "Тайм-аут",
+    "timeout_modal_title": "Установить тайм-аут",
+    "timeout_modal_id": "ID",
+    "timeout_modal_desc": "Заявитель должен подтвердить в течение этого времени, иначе вы можете закрыть заявку. 0 = безлимитно.",
+    "timeout_days": "Дней (макс 30)",
+    "timeout_hint": "Установите 0 для отмены",
+    "timeout_confirm": "Подтвердить",
+    "timeout_processing": "Обработка...",
+    "timeout_failed": "Ошибка тайм-аута"
   },
   "claims_page": {
     "title": "История получений",
