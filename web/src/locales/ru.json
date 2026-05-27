@@ -223,7 +223,9 @@
     "status_settled": "Расчитано",
     "status_cancelled": "Отменено",
     "confirm_confirm": "Подтвердить сделку",
-    "cancel": "Отмена"
+    "cancel": "Отмена",
+    "expire": "Истечь",
+    "expiring": "Истекает..."
   },
   "contract": {
     "status_0": "Ожидание",

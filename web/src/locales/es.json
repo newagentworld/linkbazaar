@@ -223,7 +223,9 @@
     "status_settled": "Liquidado",
     "status_cancelled": "Cancelado",
     "confirm_confirm": "Confirmar trato",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "expire": "Vencer",
+    "expiring": "Venciendo..."
   },
   "contract": {
     "status_0": "Pendiente",

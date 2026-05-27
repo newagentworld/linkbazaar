@@ -223,7 +223,9 @@
     "status_settled": "Réglé",
     "status_cancelled": "Annulé",
     "confirm_confirm": "Confirmer la transaction",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "expire": "Expirer",
+    "expiring": "Expiration..."
   },
   "contract": {
     "status_0": "En attente",

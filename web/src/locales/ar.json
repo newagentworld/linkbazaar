@@ -223,7 +223,9 @@
     "status_settled": "تمت التسوية",
     "status_cancelled": "ملغي",
     "confirm_confirm": "تأكيد الصفقة",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "expire": "انتهاء",
+    "expiring": "ينتهي..."
   },
   "contract": {
     "status_0": "قيد الانتظار",

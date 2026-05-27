@@ -223,7 +223,9 @@
     "status_settled": "Settled",
     "status_cancelled": "Cancelled",
     "confirm_confirm": "Confirm Deal",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "expire": "Expire",
+    "expiring": "Expiring..."
   },
   "contract": {
     "status_0": "Pending",
