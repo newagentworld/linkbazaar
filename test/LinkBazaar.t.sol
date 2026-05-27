@@ -291,7 +291,7 @@ contract LinkBazaarTest is Test {
         vm.prank(publisher);
         lb.rejectClaim(0);
         vm.prank(publisher);
-        vm.expectRevert("not confirmed");
+        vm.expectRevert("not pending or confirmed");
         lb.rejectClaim(0);
     }
 
@@ -436,7 +436,84 @@ contract LinkBazaarTest is Test {
     }
 
     // ════════════════════════════════════════════════════════════
-    // 5. 置顶功能
+    // 5. [v12] rejectClaim 支持 Pending
+    // ════════════════════════════════════════════════════════════
+
+    function test_Reject_Pending_Claim() public {
+        _createWithBonus();
+
+        vm.prank(claimantA);
+        lb.claim(LINK_ID);
+
+        uint256 balBefore = usdc.balanceOf(publisher);
+        uint256 tvlBefore = lb.totalValueLocked();
+        (,,,,,, uint256 claimedBefore,,,,,,,) = lb.listings(LINK_ID);
+        assertEq(claimedBefore, 1);
+
+        vm.prank(publisher);
+        lb.rejectClaim(0);
+
+        // 退款到 publisher
+        assertEq(usdc.balanceOf(publisher), balBefore + uint256(BONUS));
+        assertEq(lb.totalValueLocked(), tvlBefore - uint256(BONUS));
+
+        // claimedCount 减少
+        (,,,,,, uint256 claimedAfter,,,,,,,) = lb.listings(LINK_ID);
+        assertEq(claimedAfter, 0);
+
+        // cancelledCount 增加
+        (,,,,,,,, uint256 cancelledAfter,,,,,) = lb.listings(LINK_ID);
+        assertEq(cancelledAfter, 1);
+
+        // hasClaimed 被清除 → 同一人可以再次领取
+        vm.prank(claimantA);
+        lb.claim(LINK_ID);
+        (,,,,,, uint256 claimedReclaim,,,,,,,) = lb.listings(LINK_ID);
+        assertEq(claimedReclaim, 1);
+    }
+
+    function test_Reject_Pending_NoBonus() public {
+        _createTrackingListing();
+
+        vm.prank(claimantA);
+        lb.claim(LINK_ID);
+
+        uint256 balBefore = usdc.balanceOf(publisher);
+
+        vm.prank(publisher);
+        lb.rejectClaim(0);
+
+        // 无 bonus，不退款
+        assertEq(usdc.balanceOf(publisher), balBefore);
+    }
+
+    function test_Reject_Pending_StrangerFail() public {
+        _createTrackingListing();
+
+        vm.prank(claimantA);
+        lb.claim(LINK_ID);
+
+        vm.prank(stranger);
+        vm.expectRevert("not the creator");
+        lb.rejectClaim(0);
+    }
+
+    function test_Reject_Pending_CannotRejectCancelled() public {
+        _createTrackingListing();
+
+        vm.prank(claimantA);
+        lb.claim(LINK_ID);
+
+        vm.prank(claimantA);
+        lb.cancel(0);
+
+        vm.prank(publisher);
+        vm.expectRevert("not pending or confirmed");
+        lb.rejectClaim(0);
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // 6. 置顶功能
     // ════════════════════════════════════════════════════════════
 
     function test_BoostListing() public {

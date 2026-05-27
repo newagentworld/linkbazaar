@@ -7,15 +7,12 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /**
- * @title LinkBazaar v11
- * @notice C2C 推广链接集市。新增：下架功能 + Claim 超时过期
+ * @title LinkBazaar v12
+ * @notice C2C 推广链接集市。新增：rejectClaim 支持 Pending 状态
  *
- * v11 变更：
- *   - Listing 新增 deactivated（发布者手动下架）
- *   - Listing 新增 claimTimeout（超时秒数，0=不限时）
- *   - 新增 deactivateListing / reactivateListing
- *   - 新增 setClaimTimeout
- *   - 新增 expireStaleClaim（发布者过期超时未确认的 claim）
+ * v12 变更：
+ *   - rejectClaim 现在可以处理 Pending 和 Confirmed 两种状态的 claim
+ *   - Pending 状态下 reject 会退款 + 释放名额 + 清除 hasClaimed
  */
 contract LinkBazaar is Ownable, Pausable, ReentrancyGuard {
     // ═══════════════════════════════════════════════════════════════
@@ -234,13 +231,23 @@ contract LinkBazaar is Ownable, Pausable, ReentrancyGuard {
         _settle(claimId, listing);
     }
 
-    function rejectClaim(uint256 claimId) external whenNotPaused nonReentrant onlyConfirmed(claimId) {
+    function rejectClaim(uint256 claimId) external whenNotPaused nonReentrant {
         Claim storage claim_ = claims[claimId];
+        require(claim_.claimant != address(0), "claim does not exist");
+        require(claim_.status == ClaimStatus.Pending || claim_.status == ClaimStatus.Confirmed, "not pending or confirmed");
+
         Listing storage listing = listings[claim_.linkId];
         require(listing.creator == msg.sender, "not the creator");
 
+        bool wasPending = (claim_.status == ClaimStatus.Pending);
+
         claim_.status = ClaimStatus.Cancelled;
         listing.cancelledCount++;
+
+        if (wasPending) {
+            listing.claimedCount--;
+            hasClaimed[claim_.linkId][claim_.claimant] = false;
+        }
 
         if (listing.extraBonus > 0) {
             uint256 amount = uint256(listing.extraBonus);

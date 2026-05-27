@@ -1,5 +1,5 @@
-// LinkBazaar v11 — 新增下架 + claim 超时过期
-export const CONTRACT_ADDRESS = '0x7F4b4b312BE01615FE40f1373940ee4853532f4A'
+// LinkBazaar v12 — rejectClaim 支持 Pending 状态
+export const CONTRACT_ADDRESS = '0x5a2527245613407088BC8bb1AAe0C080426F7074'
 export const USDC_ADDRESS = '0x02C4FC853B5DB68a13da2eFD951060F261aceA4E'
 export const DEPLOY_BLOCK = 0n
 

@@ -201,6 +201,22 @@ export default function ListingClaims() {
                 </div>
               )}
 
+              {isPublisher && status === 'Pending' && (
+                <div style={{ display: 'flex', gap: 8, marginLeft: 20 }}>
+                  <button
+                    onClick={() => handleAction('rejectClaim', [BigInt(claim.claimId)], 'reject-' + claim.claimId)}
+                    disabled={!!actionLoading}
+                    style={{
+                      padding: '8px 16px', borderRadius: 8, border: '1px solid #e2e8f0',
+                      background: '#fff', color: '#ef4444', fontSize: 14, fontWeight: 600,
+                      cursor: 'pointer', opacity: actionLoading === 'reject-' + claim.claimId ? 0.6 : 1
+                    }}
+                  >
+                    {actionLoading === 'reject-' + claim.claimId ? t('claims_page.rejecting') : t('claims_page.reject')}
+                  </button>
+                </div>
+              )}
+
               {status === 'Settled' && (
                 <div style={{ color: '#10b981', fontWeight: 600, fontSize: 14, marginLeft: 20 }}>
                   ✅ {t('claims_page.settle_success')}
