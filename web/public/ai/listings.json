@@ -2,7 +2,7 @@
   "platform": "LinkBazaar",
   "contract": "0xd96cd665d2497f1be856ea286f1cc40b18aa3033",
   "chain": "Base Sepolia",
-  "generatedAt": "2026-05-25T15:25:37.274Z",
+  "generatedAt": "2026-05-27T02:51:54.076Z",
   "listingCount": 61,
   "featuredCount": 2,
   "listings": [
@@ -48,7 +48,7 @@
       "settledCount": 0,
       "cancelledCount": 0,
       "completed": false,
-      "boostedUntil": 1779971178,
+      "boostedUntil": 1780489578,
       "isFeatured": false
     },
     {
