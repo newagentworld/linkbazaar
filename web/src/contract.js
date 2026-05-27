@@ -1,6 +1,8 @@
-// LinkBazaar v12 — rejectClaim 支持 Pending 状态
-export const CONTRACT_ADDRESS = '0x5a2527245613407088BC8bb1AAe0C080426F7074'
-export const USDC_ADDRESS = '0x02C4FC853B5DB68a13da2eFD951060F261aceA4E'
+// LinkBazaar v12 — 合约 ABI（环境无关，地址从 env.js 读）
+import { CONTRACT_ADDRESS, USDC_ADDRESS } from './env'
+
+export { CONTRACT_ADDRESS, USDC_ADDRESS }
+
 export const DEPLOY_BLOCK = 0n
 
 const _ABI = [
@@ -39,7 +41,6 @@ const _ABI = [
   {"type":"function","name":"usdc","inputs":[],"outputs":[{"name":"","type":"address","internalType":"contract IERC20"}],"stateMutability":"view"},
   {"type":"function","name":"withdrawBoostRevenue","inputs":[],"outputs":[],"stateMutability":"nonpayable"},
 ]
-// Remove Ownable functions we don't use from frontend
 const _OWNER = [
   {"type":"function","name":"owner","inputs":[],"outputs":[{"name":"","type":"address","internalType":"address"}],"stateMutability":"view"},
   {"type":"function","name":"renounceOwnership","inputs":[],"outputs":[],"stateMutability":"nonpayable"},
