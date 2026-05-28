@@ -38,7 +38,7 @@ export const CONTRACTS = {
     USDC: '0x02C4FC853B5DB68a13da2eFD951060F261aceA4E',
   },
   mainnet: {
-    LinkBazaar: '', // 待部署
+    LinkBazaar: '0x75AfaC9B28A270DA49a7cC5Ae19dcEA8f0B432d9', // 已部署验证
     USDC: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
   }
 }
@@ -52,3 +52,8 @@ export const USDC_ADDRESS = CONTRACTS[current].USDC
 export const EXPLORER_URL = CHAIN_CONFIG[current].explorer
 
 console.log(`[LinkBazaar] env: ${current} | contract: ${CONTRACT_ADDRESS || 'undeployed'} | USDC: ${USDC_ADDRESS}`)
+
+// ── API URL ────────────────────────────────────────────────────────────────
+// Dev: Vite proxy routes /api → localhost:24400
+// Prod: Cloudflare → s221
+export const API_BASE = import.meta.env.VITE_API_BASE || '/api'

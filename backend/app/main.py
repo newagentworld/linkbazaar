@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings
 from app.database import engine, Base
-from app.routers import auth, offers, claims
+from app.routers import auth, offers, claims, safe
 
 settings = Settings()
 
@@ -23,6 +23,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api")
 app.include_router(offers.router, prefix="/api")
 app.include_router(claims.router, prefix="/api")
+app.include_router(safe.router, prefix="/api")
 
 
 @app.on_event("startup")

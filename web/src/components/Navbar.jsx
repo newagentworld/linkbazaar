@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { useTranslation } from 'react-i18next'
+import { useAccount } from 'wagmi'
 
 const LANGUAGES = [
   { code: 'zh', label: '中文' },
@@ -11,10 +12,14 @@ const LANGUAGES = [
   { code: 'ar', label: 'العربية' },
 ]
 
+const SAFE_OWNER = '0xE938fC5ce47f0F8fFC753D69FA3C4b6806a68d73'
+
 export default function Navbar() {
   const location = useLocation()
   const { t, i18n } = useTranslation()
+  const { address } = useAccount()
   const currentLang = i18n.language?.slice(0, 2) || 'zh'
+  const isAdmin = address?.toLowerCase() === SAFE_OWNER.toLowerCase()
 
   return (
     <nav style={{
@@ -100,6 +105,22 @@ export default function Navbar() {
           >
             {t('nav.dashboard')}
           </Link>
+          {isAdmin && (
+            <Link
+              to="/admin"
+              style={{
+                padding: '6px 14px',
+                borderRadius: 6,
+                fontSize: 14,
+                fontWeight: location.pathname === '/admin' ? 600 : 400,
+                color: location.pathname === '/admin' ? '#53d8fb' : '#94a3b8',
+                background: location.pathname === '/admin' ? 'rgba(83,216,251,0.1)' : 'transparent',
+                textDecoration: 'none',
+              }}
+            >
+              ⚙️
+            </Link>
+          )}
         </div>
 
         {/* 语言切换器 */}

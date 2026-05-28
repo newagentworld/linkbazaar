@@ -6,6 +6,7 @@ import CreateLink from './pages/CreateLink'
 import Dashboard from './pages/Dashboard'
 import ListingDetail from './pages/ListingDetail'
 import ListingClaims from './pages/ListingClaims'
+import AdminPage from './pages/Admin'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/listing/:linkId" element={<ListingDetail />} />
           <Route path="/dashboard/listing/:linkId/claims" element={<ListingClaims />} />
+          <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </main>
     </div>

@@ -58,7 +58,6 @@ export default function ListingClaims() {
         functionName: 'nextClaimId',
       })
       const results = []
-      // 这里的遍历逻辑在 claim 很多时会有性能问题，但目前先沿用 Dashboard 的逻辑
       for (let i = 0n; i < totalClaims; i++) {
         const claim = await publicClient.readContract({
           address: CONTRACT_ADDRESS,
@@ -69,9 +68,9 @@ export default function ListingClaims() {
         if (claim[0] === decodedId) {
           results.push({ claimId: i, data: claim })
         }
-        if (i > 200n) break // 稍微放宽一点限制
+        if (i > 200n) break
       }
-      return results.reverse() // 最新的在前面
+      return results.reverse()
     },
     enabled: !!publicClient && !!decodedId,
     refetchInterval: 5000,
@@ -87,7 +86,11 @@ export default function ListingClaims() {
         args,
       })
     } catch (e) {
-      alert(t('claims_page.action_failed', { action: fn, message: e.shortMessage || e.message }))
+      if (e?.code === 4001 || e?.message?.includes('user rejected')) {
+        // silently ignore
+      } else {
+        alert(t('claims_page.action_failed', { action: fn, message: e.shortMessage || e.message }))
+      }
     }
     setActionLoading(null)
   }

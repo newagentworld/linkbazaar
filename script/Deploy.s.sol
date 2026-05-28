@@ -9,8 +9,8 @@ contract DeployScript is Script {
         // 使用钱包私钥签名（在命令行通过 --private-key 传参）
         // 构造函数参数: USDC, platformWallet, owner
         address usdc = 0x02C4FC853B5DB68a13da2eFD951060F261aceA4E;
-        address platformWallet = 0xC353E9E67fbb0473AA9957896A939F5ca556b725;
-        address owner = 0xC353E9E67fbb0473AA9957896A939F5ca556b725;
+        address platformWallet = 0xE938fC5ce47f0F8fFC753D69FA3C4b6806a68d73;
+        address owner = 0xE938fC5ce47f0F8fFC753D69FA3C4b6806a68d73;
 
         vm.startBroadcast();
         new LinkBazaar(usdc, platformWallet, owner);

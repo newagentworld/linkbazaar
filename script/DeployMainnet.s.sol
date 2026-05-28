@@ -29,10 +29,10 @@ contract DeployMainnet is Script {
         address usdc = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
 
         // 平台钱包（收平台费）
-        address platformWallet = 0xC353E9E67fbb0473AA9957896A939F5ca556b725;
+        address platformWallet = 0xE938fC5ce47f0F8fFC753D69FA3C4b6806a68d73;
 
         // 合约 owner
-        address owner = 0xC353E9E67fbb0473AA9957896A939F5ca556b725;
+        address owner = 0xE938fC5ce47f0F8fFC753D69FA3C4b6806a68d73;
 
         vm.startBroadcast();
         new LinkBazaar(usdc, platformWallet, owner);
